@@ -132,6 +132,7 @@ const TIPOS={
  ficha:{nome:"Fichas técnicas",um:"Ficha técnica",ico:"▤",grupo:"Documentos",cat:true},
  laboratorio:{nome:"Laboratório",um:"Documento de laboratório",ico:"⚗",grupo:"Documentos",cat:true}
 };
+const SO_EXISTENTES=["rotulo","etiqueta"];
 const SIMPLES=["caixa","frasco","tampa"];
 const TIPOS_ARQ=["Desenho / arte","Especificação","Documento"];
 let sb=null,user=null,DB={itens:[],produtos:[],log:[]},page="painel",filtros={};
@@ -192,12 +193,20 @@ async function refresh(silent){
  catch(e){console.error(e);setSync("Falha ao sincronizar",true);if(!silent)alert("Não foi possível carregar os dados: "+(e.message||e))}
 }
 /* ajustes únicos na base, feitos uma vez só */
-async function migrar(){
+async function migrar(){await migrar1();await migrar2()}
+async function migrar1(){
  const M="apagar-rotulos-da-planilha-2026-12-10";
  if((DB.migracoes||[]).includes(M))return;
  const ops=DB.itens.filter(i=>i.tipo==="rotulo"&&/^rotulo-\d{4}$/.test(i.id)&&!(i.arquivos||[]).length).map(i=>({op:"delItem",id:i.id}));
  ops.push({op:"mig",nome:M});
  await commit(ops,`Apagou ${ops.length-1} rótulos importados da planilha (cadastro será feito item por item)`);
+}
+async function migrar2(){
+ const M="apagar-etiquetas-da-planilha-2026-12-10";
+ if((DB.migracoes||[]).includes(M))return;
+ const ops=DB.itens.filter(i=>i.tipo==="etiqueta"&&/^etiqueta-\d{4}$/.test(i.id)&&!(i.arquivos||[]).length).map(i=>({op:"delItem",id:i.id}));
+ ops.push({op:"mig",nome:M});
+ await commit(ops,`Apagou ${ops.length-1} etiquetas importadas da planilha (cadastro será feito item por item)`);
 }
 /* Cada alteração é uma lista de operações aplicada sobre a versão mais nova do servidor, para não apagar o que outra pessoa salvou */
 function applyOps(d,ops){
@@ -460,12 +469,12 @@ function renderImportar(){
 }
 let FILA=[];
 function preparar(lista){
- FILA=[];let ign=0;
+ FILA=[];let ign=0,semCad=0;
  for(const x of lista){const c=classificar(x.rel);if(!c){ign++;continue}
-  const it=acharItem(c);const ja=it&&(it.arquivos||[]).some(f=>f.nome===x.file.name&&f.tamanho===x.file.size);
+  const it=acharItem(c);if(!it&&SO_EXISTENTES.includes(c.tipo)){semCad++;continue}const ja=it&&(it.arquivos||[]).some(f=>f.nome===x.file.name&&f.tamanho===x.file.size);
   FILA.push({...c,file:x.file,item:it,ja})}
  const novos=FILA.filter(f=>!f.item),env=FILA.filter(f=>!f.ja),porTipo={};FILA.forEach(f=>porTipo[f.tipo]=(porTipo[f.tipo]||0)+1);
- $("ires").innerHTML=`<div style="margin-top:18px"><p><b>${lista.length}</b> arquivos lidos · <b>${FILA.length}</b> reconhecidos · ${ign} ignorados (planilhas, atalhos, arquivos temporários).</p>
+ $("ires").innerHTML=`<div style="margin-top:18px"><p><b>${lista.length}</b> arquivos lidos · <b>${FILA.length}</b> reconhecidos · ${ign} ignorados (planilhas, atalhos, arquivos temporários)${semCad?` · ${semCad} rótulo(s)/etiqueta(s) sem cadastro no sistema, não enviados`:""}.</p>
  <p>${Object.entries(porTipo).map(([t,n])=>`<span class="badge gray">${TIPOS[t].nome}: ${n}</span>`).join(" ")}</p>
  <p><span class="badge green">${FILA.length-novos.length} ligados a cadastros existentes</span> <span class="badge amber">${novos.length} vão criar cadastro novo</span> <span class="badge blue">${FILA.length-env.length} já enviados antes</span></p>
  ${env.length?`<button class="btn primary" id="goImp">Enviar ${env.length} arquivo(s)</button>`:`<p class="muted">Nada novo para enviar.</p>`}
