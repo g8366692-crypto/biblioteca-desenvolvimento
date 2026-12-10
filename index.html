@@ -132,6 +132,7 @@ const TIPOS={
  ficha:{nome:"Fichas técnicas",um:"Ficha técnica",ico:"▤",grupo:"Documentos",cat:true},
  laboratorio:{nome:"Laboratório",um:"Documento de laboratório",ico:"⚗",grupo:"Documentos",cat:true}
 };
+const SIMPLES=["caixa","frasco"];
 const TIPOS_ARQ=["Desenho / arte","Especificação","Documento"];
 let sb=null,user=null,DB={itens:[],produtos:[],log:[]},page="painel",filtros={};
 
@@ -295,8 +296,8 @@ function renderLista(tipo){
    &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
    .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
   $("cnt").textContent=rows.length+" de "+all.length+" itens";
-  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th>${tipo==="caixa"?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
-  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td>${tipo==="caixa"?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
   ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
   <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`};
  ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
@@ -307,7 +308,7 @@ function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="i
 function closeModal(){$("modalRoot").innerHTML=""}
 function editItem(id,tipoNovo){
  const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
- if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=it.tipo==="caixa";
+ if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=["caixa","frasco"].includes(it.tipo);
  const cats=[...new Set(DB.itens.filter(i=>i.tipo===it.tipo).map(i=>i.categoria).filter(Boolean))];
  const forns=[...new Set(DB.itens.map(i=>i.fornecedor).filter(Boolean))].sort();
  const fld=(k,l,full,extra="")=>`<div class="field ${full?"full":""}"><label>${l}</label><input id="f_${k}" value="${esc(it[k]||"")}" ${extra}></div>`;
