@@ -132,7 +132,7 @@ const TIPOS={
  ficha:{nome:"Fichas técnicas",um:"Ficha técnica",ico:"▤",grupo:"Documentos",cat:true},
  laboratorio:{nome:"Laboratório",um:"Documento de laboratório",ico:"⚗",grupo:"Documentos",cat:true}
 };
-const SIMPLES=["caixa","frasco"];
+const SIMPLES=["caixa","frasco","tampa"];
 const TIPOS_ARQ=["Desenho / arte","Especificação","Documento"];
 let sb=null,user=null,DB={itens:[],produtos:[],log:[]},page="painel",filtros={};
 
@@ -308,7 +308,7 @@ function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="i
 function closeModal(){$("modalRoot").innerHTML=""}
 function editItem(id,tipoNovo){
  const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
- if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=["caixa","frasco"].includes(it.tipo);
+ if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=SIMPLES.includes(it.tipo);
  const cats=[...new Set(DB.itens.filter(i=>i.tipo===it.tipo).map(i=>i.categoria).filter(Boolean))];
  const forns=[...new Set(DB.itens.map(i=>i.fornecedor).filter(Boolean))].sort();
  const fld=(k,l,full,extra="")=>`<div class="field ${full?"full":""}"><label>${l}</label><input id="f_${k}" value="${esc(it[k]||"")}" ${extra}></div>`;
