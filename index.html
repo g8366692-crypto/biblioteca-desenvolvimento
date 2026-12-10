@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca Técnica · Desenvolvimento HiTech</title>
+<style>
+:root{--navy:#10243a;--navy2:#173550;--orange:#f47721;--bg:#f3f6fa;--card:#fff;--text:#1d2b3a;--muted:#718096;--line:#e4eaf0;--green:#16865b;--red:#c74646;--amber:#b7791f;--blue:#2d6cdf;--shadow:0 8px 28px rgba(16,36,58,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,"Segoe UI",-apple-system,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--navy);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:18px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding:0 8px}.brand img{height:34px}.brand small{display:block;color:#aebdca;font-size:11px;margin-top:6px}
+.navlabel{font-size:10px;color:#91a4b6;text-transform:uppercase;letter-spacing:1.2px;padding:0 12px;margin:6px 0 4px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:#c8d3dd;text-align:left;margin:2px 0}
+.nav button.active,.nav button:hover{background:#24435e;color:#fff}.nav .ico{width:19px;text-align:center}.nav .cnt{margin-left:auto;font-size:11px;color:#8fa3b6}
+.sidebar-foot{margin-top:auto;border-top:1px solid #29435b;padding:14px 8px 0;color:#9eb0c0;font-size:11px}
+.main{flex:1;min-width:0}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5;gap:12px}
+.crumb{color:var(--muted);font-size:13px}.crumb b{color:var(--text)}.topright{display:flex;align-items:center;gap:12px}.syncstate{font-size:11px;color:var(--muted)}
+.menubtn{display:none;border:0;background:none;font-size:22px}
+.content{padding:26px 28px;max-width:1500px;margin:auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{color:var(--orange);font-weight:800;text-transform:uppercase;font-size:10px;letter-spacing:1.4px}
+.pagehead h1{font-size:24px;margin:5px 0;color:var(--navy)}.sub{color:var(--muted);margin:0}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 14px;border-radius:8px;font-weight:650}.btn:hover{border-color:#b8c7d6}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.small{padding:6px 10px;font-size:12px}.btn.danger{color:var(--red);border-color:#e8bcbc}.btn.danger:hover{background:var(--red);color:#fff}.btn:disabled{opacity:.6;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);cursor:pointer}.stat:hover{border-color:#b8c7d6}
+.stat .label{color:var(--muted);font-size:12px}.stat .num{font-size:26px;font-weight:800;color:var(--navy);margin-top:6px}.stat .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}.panelhead h2{font-size:15px;margin:0;color:var(--navy)}
+.panelbody{padding:16px 18px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--text);width:100%}
+.toolbar input{min-width:240px}.toolbar select{width:auto;max-width:260px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:left;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f8fbff}
+.code{font-weight:750;color:var(--navy);white-space:nowrap}.muted{color:var(--muted)}.small{font-size:12px}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge.green{background:#e3f4ec;color:var(--green)}.badge.red{background:#fbe9e9;color:var(--red)}.badge.amber{background:#fdf3e1;color:var(--amber)}.badge.gray{background:#eef2f6;color:#5b6b7d}.badge.blue{background:#e7efff;color:var(--blue)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.modalback{position:fixed;inset:0;background:rgba(10,22,36,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:14px;width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modalhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.modalhead h3{margin:0;color:var(--navy)}
+.modalbody{padding:18px 20px;overflow:auto}.modalfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.field label{display:block;font-size:12px;font-weight:700;color:#4a5a6b;margin-bottom:5px}.field.full{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px;font-weight:650}.check input{width:18px;height:18px;accent-color:var(--orange)}
+.files{margin-top:18px}.file{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px}
+.file .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file a{color:var(--blue);font-weight:650;cursor:pointer}
+.drop{border:2px dashed #c9d5e2;border-radius:12px;padding:26px;text-align:center;color:var(--muted);background:#fafcff}.drop.over{border-color:var(--orange);background:#fff6ef}
+.progress{height:10px;background:#eef2f6;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--orange);width:0;transition:width .2s}
+.ean svg{height:42px;display:block}
+.log{font-size:12px;color:var(--muted);max-height:260px;overflow:auto;white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:10px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* login */
+.authscreen{position:fixed;inset:0;z-index:100;display:none;grid-template-columns:1.1fr 1fr;background:#fff}.authscreen.show{display:grid}
+.authleft{background:linear-gradient(145deg,#0e2036 0%,#173a5c 60%,#10243a 100%);color:#fff;padding:56px 64px;display:flex;flex-direction:column;gap:30px}
+.authleft img{height:46px;align-self:flex-start}.authleft h1{font-size:34px;margin:30px 0 8px;line-height:1.15}.authleft p{color:#b9c8d8;max-width:440px}
+.afeat{display:flex;gap:14px;align-items:flex-start;margin:10px 0}.afeat i{font-style:normal;width:40px;height:40px;border-radius:10px;background:#ffffff14;display:grid;place-items:center;color:var(--orange);font-size:18px;flex-shrink:0}.afeat b{display:block}.afeat span{color:#aebdca;font-size:13px}
+.alfoot{margin-top:auto;color:#8da2b8;font-size:12px}
+.authright{display:flex;align-items:center;justify-content:center;padding:40px}.authform{width:min(400px,100%)}
+.authform h2{font-size:28px;margin:6px 0;color:var(--navy)}.authform p{color:var(--muted);margin:0 0 24px}.authform label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}
+.ainp{display:flex;align-items:center;gap:10px;border:1.5px solid #dbe3ec;border-radius:10px;padding:0 14px;height:50px;margin-bottom:18px;background:#fbfcfe;color:#94a3b8}.ainp:focus-within{border-color:var(--orange);box-shadow:0 0 0 4px #f4772120}
+.ainp input{border:0;outline:0;background:transparent;flex:1;height:100%;color:var(--text);font-size:15px}.eye{border:0;background:none}
+.abtn{width:100%;height:52px;border:0;border-radius:10px;background:linear-gradient(180deg,#ff8a3d,#f47721);color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 24px #f4772140}
+.link{border:0;background:none;color:var(--blue);font-weight:650;padding:0}
+.autherror{display:none;background:#fdecec;color:#a32d2d;padding:10px;border-radius:7px;font-size:12px;margin:12px 0}.autherror.show{display:block}.autherror.ok{background:#e3f4ec;color:var(--green)}
+.asec{margin-top:24px;display:flex;gap:10px;align-items:center;background:#f4f7fb;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#5b6b7d}
+@media(max-width:900px){.authscreen.show{grid-template-columns:1fr}.authleft{display:none}
+.sidebar{position:fixed;left:-270px;z-index:40;transition:left .2s}.sidebar.open{left:0}.menubtn{display:block}
+.content{padding:16px}.topbar{padding:0 14px}.grid2,.two{grid-template-columns:1fr}.toolbar input{min-width:0;flex:1}
+.hide-m{display:none}input,select,textarea{font-size:16px!important}}
+@media print{.sidebar,.topbar,.toolbar,.btn{display:none!important}.content{padding:0}.panel{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div class="authscreen" id="authScreen">
+ <div class="authleft"><img src="logo.png" alt="HiTech Automotive">
+  <div><h1>Biblioteca Técnica<br>do Desenvolvimento</h1><p>Desenhos, especificações, rótulos, FDS e fichas técnicas em um só lugar, com acesso pelo navegador no PC ou no Mac.</p></div>
+  <div><div class="afeat"><i>▣</i><div><b>Embalagens e rótulos</b><span>Caixas, frascos, tampas, rótulos e etiquetas com fornecedor e status</span></div></div>
+  <div class="afeat"><i>⚗</i><div><b>FDS, fichas técnicas e laboratório</b><span>Documentos de cada produto HT</span></div></div>
+  <div class="afeat"><i>▥</i><div><b>Códigos de barras e validade</b><span>EAN-13 e prazo de validade de cada produto</span></div></div></div>
+  <div class="alfoot">Hi Tech Automotive · Desenvolvimento de Produtos</div></div>
+ <div class="authright">
+  <div class="authform" id="loginForm"><div class="eyebrow">Biblioteca Técnica</div><h2>Bem-vindo</h2><p>Use o mesmo e-mail e senha do site de desenvolvimento.</p>
+   <label for="authEmail">E-mail</label><div class="ainp"><span>✉</span><input id="authEmail" type="email" autocomplete="username" placeholder="nome@empresa.com"></div>
+   <label for="authPassword">Senha</label><div class="ainp"><span>🔒</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="eye" onclick="togglePwd('authPassword',this)">👁</button></div>
+   <div style="text-align:right;margin:-6px 0 12px"><button type="button" class="link" id="authForgot">Esqueci minha senha</button></div>
+   <div class="autherror" id="authError"></div>
+   <button class="abtn" id="authLogin">Entrar no sistema →</button>
+   <div class="asec">🛡 Acesso restrito a usuários autorizados pelo administrador.</div></div>
+  <div class="authform hidden" id="recoverForm"><h2>Criar nova senha</h2><p>Digite a nova senha para acessar o sistema.</p>
+   <label>Nova senha</label><div class="ainp"><span>🔒</span><input id="newPwd1" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div>
+   <label>Confirmar nova senha</label><div class="ainp"><span>🔒</span><input id="newPwd2" type="password" autocomplete="new-password"></div>
+   <div class="autherror" id="recoverError"></div><button class="abtn" onclick="saveNewPassword()">Salvar nova senha</button></div>
+ </div>
+</div>
+
+<div class="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><img src="logo.png" alt="HiTech"><small>Biblioteca Técnica do Desenvolvimento</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sidebar-foot"><div id="userEmail"></div><button class="link" style="color:#ffb27f;margin-top:8px" onclick="logout()">Sair do sistema</button></div>
+ </aside>
+ <main class="main">
+  <div class="topbar"><button class="menubtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+   <div class="crumb" id="crumb"></div>
+   <div class="topright"><span class="syncstate" id="syncState"></span><button class="btn small" onclick="refresh()">⟳ Atualizar</button></div></div>
+  <div class="content" id="content"></div>
+ </main>
+</div>
+<div id="modalRoot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const BUCKET="hitech-evidencias", ROOT="biblioteca/", DATA_PATH=ROOT+"dados.json";
+const TIPOS={
+ caixa:{nome:"Caixas",um:"Caixa",ico:"▦",grupo:"Embalagens",status:true,origem:true},
+ frasco:{nome:"Frascos",um:"Frasco",ico:"⚱",grupo:"Embalagens",status:true},
+ tampa:{nome:"Tampas",um:"Tampa",ico:"◉",grupo:"Embalagens",status:true},
+ rotulo:{nome:"Rótulos",um:"Rótulo",ico:"🏷",grupo:"Rótulos",status:true,cat:true},
+ etiqueta:{nome:"Etiquetas",um:"Etiqueta",ico:"▭",grupo:"Rótulos",status:true,cat:true},
+ fds:{nome:"FDS",um:"FDS",ico:"⚠",grupo:"Documentos",cat:true},
+ ficha:{nome:"Fichas técnicas",um:"Ficha técnica",ico:"▤",grupo:"Documentos",cat:true},
+ laboratorio:{nome:"Laboratório",um:"Documento de laboratório",ico:"⚗",grupo:"Documentos",cat:true}
+};
+const TIPOS_ARQ=["Desenho / arte","Especificação","Documento"];
+let sb=null,user=null,DB={itens:[],produtos:[],log:[]},page="painel",filtros={};
+
+/* ---------- util ---------- */
+const $=id=>document.getElementById(id);
+function esc(s=""){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function norm(s=""){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"_").replace(/_+/g,"_")}
+function uid(p){return p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmtSize(b){if(!b&&b!==0)return"";return b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
+function fmtDate(d){if(!d)return"";const x=new Date(d);return x.toLocaleDateString("pt-BR")+" "+x.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+function setSync(t,err){const e=$("syncState");e.textContent=t;e.style.color=err?"var(--red)":""}
+function titleCase(s){return String(s||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())}
+function togglePwd(id,b){const i=$(id);const sh=i.type==="password";i.type=sh?"text":"password";b.textContent=sh?"🙈":"👁"}
+
+/* ---------- auth ---------- */
+function showAuth(msg="",ok=false){$("authScreen").classList.add("show");$("loginForm").classList.remove("hidden");$("recoverForm").classList.add("hidden");const e=$("authError");e.textContent=msg;e.classList.toggle("show",!!msg);e.classList.toggle("ok",ok)}
+async function signIn(){const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)return showAuth("Informe o e-mail e a senha.");const b=$("authLogin");b.disabled=true;b.textContent="Entrando...";const {data,error}=await sb.auth.signInWithPassword({email,password});b.disabled=false;b.textContent="Entrar no sistema →";if(error)return showAuth("Não foi possível entrar: "+error.message);user=data.user;start()}
+async function forgot(){const email=$("authEmail").value.trim();if(!email)return showAuth("Digite seu e-mail acima e clique de novo em \"Esqueci minha senha\".");const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});showAuth(error?"Erro: "+error.message:"Enviamos um link para criar nova senha no seu e-mail.",!error)}
+function showRecovery(){$("authScreen").classList.add("show");$("loginForm").classList.add("hidden");$("recoverForm").classList.remove("hidden")}
+async function saveNewPassword(){const a=$("newPwd1").value,b=$("newPwd2").value,e=$("recoverError");e.classList.add("show");if(a.length<8){e.textContent="A senha precisa ter pelo menos 8 caracteres.";return}if(a!==b){e.textContent="As senhas não conferem.";return}const {error}=await sb.auth.updateUser({password:a});if(error){e.textContent="Erro: "+error.message;return}history.replaceState(null,"",location.pathname);start()}
+async function logout(){await sb.auth.signOut();user=null;showAuth("Você saiu do sistema.",true)}
+async function init(){
+ const cfg=window.HITECH_SUPABASE_CONFIG;
+ if(!window.supabase||!cfg?.url){showAuth("Não foi possível conectar. Verifique a internet e recarregue a página.");return}
+ sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{storage:window.sessionStorage,persistSession:true,detectSessionInUrl:true}});
+ $("authLogin").onclick=signIn;$("authForgot").onclick=forgot;
+ $("authEmail").onkeydown=e=>{if(e.key==="Enter")$("authPassword").focus()};$("authPassword").onkeydown=e=>{if(e.key==="Enter")signIn()};
+ const recovery=/type=recovery/.test(location.hash+location.search);
+ const {data:{session}}=await sb.auth.getSession();
+ if(session&&recovery){user=session.user;showRecovery()}else if(session){user=session.user;start()}else showAuth();
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){user=s?.user;showRecovery()}});
+}
+async function start(){$("authScreen").classList.remove("show");$("userEmail").textContent=user.email||"";await refresh();window.addEventListener("focus",()=>{if(!document.querySelector(".modalback"))refresh(true)})}
+
+/* ---------- dados (arquivo JSON no armazenamento do Supabase) ---------- */
+async function fetchData(){
+ const {data,error}=await sb.storage.from(BUCKET).download(DATA_PATH).catch(e=>({error:e}));
+ if(!error&&data){const j=JSON.parse(await data.text());j.itens=j.itens||[];j.produtos=j.produtos||[];j.log=j.log||[];return j}
+ /* só cria a base inicial se tiver certeza de que o arquivo não existe (nunca por falha de conexão) */
+ const ls=await sb.storage.from(BUCKET).list("biblioteca",{search:"dados.json"});
+ if(ls.error)throw ls.error;
+ if((ls.data||[]).some(o=>o.name==="dados.json"))throw (error||new Error("Não foi possível ler os dados."));
+ const seed=await (await fetch("seed.json?t="+Date.now())).json();seed.log=[];seed.__novo=true;return seed;
+}
+async function writeData(d){
+ d.atualizado=new Date().toISOString();delete d.__novo;
+ const blob=new Blob([JSON.stringify(d)],{type:"application/json"});
+ let {error}=await sb.storage.from(BUCKET).upload(DATA_PATH,blob,{upsert:true,contentType:"application/json",cacheControl:"0"});
+ if(error){await sb.storage.from(BUCKET).remove([DATA_PATH]);({error}=await sb.storage.from(BUCKET).upload(DATA_PATH,blob,{contentType:"application/json",cacheControl:"0"}))}
+ if(error)throw error;
+ const dia=d.atualizado.slice(0,10);sb.storage.from(BUCKET).upload(ROOT+"backup/"+dia+".json",blob,{upsert:false,contentType:"application/json"}).catch(()=>{});
+}
+async function refresh(silent){
+ if(!silent)setSync("Sincronizando...");
+ try{const d=await fetchData();if(d.__novo){setSync("Criando a base inicial...");await writeData(d)}DB=d;render();setSync("Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
+ catch(e){console.error(e);setSync("Falha ao sincronizar",true);if(!silent)alert("Não foi possível carregar os dados: "+(e.message||e))}
+}
+/* Cada alteração é uma lista de operações aplicada sobre a versão mais nova do servidor, para não apagar o que outra pessoa salvou */
+function applyOps(d,ops){
+ for(const o of ops){
+  if(o.op==="upsertItem"){const i=d.itens.findIndex(x=>x.id===o.item.id);if(i>=0)d.itens[i]={...d.itens[i],...o.item,arquivos:d.itens[i].arquivos};else d.itens.push({arquivos:[],...o.item})}
+  else if(o.op==="delItem")d.itens=d.itens.filter(x=>x.id!==o.id);
+  else if(o.op==="addFile"){let it=d.itens.find(x=>x.id===o.id)||d.itens.find(x=>o.item&&x.tipo===o.item.tipo&&norm(x.codigo)===norm(o.item.codigo));
+   if(!it&&o.item){it={arquivos:[],...o.item};d.itens.push(it)}
+   if(it){it.arquivos=it.arquivos||[];if(!it.arquivos.some(f=>f.path===o.file.path))it.arquivos.push(o.file);if(o.item){for(const k of["categoria","descricao"])if(!it[k]&&o.item[k])it[k]=o.item[k]}}}
+  else if(o.op==="delFile"){const it=d.itens.find(x=>x.id===o.id);if(it)it.arquivos=(it.arquivos||[]).filter(f=>f.path!==o.path)}
+  else if(o.op==="setFileTipo"){const it=d.itens.find(x=>x.id===o.id);const f=it&&it.arquivos.find(f=>f.path===o.path);if(f)f.tipo=o.tipo}
+  else if(o.op==="upsertProd"){const i=d.produtos.findIndex(x=>x.id===o.prod.id);if(i>=0)d.produtos[i]={...d.produtos[i],...o.prod};else d.produtos.push(o.prod)}
+  else if(o.op==="delProd")d.produtos=d.produtos.filter(x=>x.id!==o.id);
+ }
+}
+async function commit(ops,acao){
+ setSync("Salvando...");
+ const d=await fetchData();applyOps(d,ops);
+ d.log=[{quando:new Date().toISOString(),quem:user?.email||"",acao},...(d.log||[])].slice(0,200);
+ await writeData(d);DB=d;setSync("Salvo "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+}
+async function openFile(path){
+ const w=window.open("","_blank");
+ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+ if(error){if(w)w.close();alert("Não foi possível abrir o arquivo: "+error.message);return}
+ if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+}
+async function uploadFile(file,tipo,relName){
+ const path=ROOT+"arquivos/"+tipo+"/"+safeName(relName||file.name);
+ let {error}=await sb.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});
+ if(error&&/exist|duplicate/i.test(error.message||""))error=null;
+ if(error)throw error;
+ return {nome:file.name,path,tamanho:file.size,tipo:["fds","ficha","laboratorio"].includes(tipo)?"Documento":tipoArquivo(relName||file.name),enviadoEm:new Date().toISOString(),enviadoPor:user?.email||""};
+}
+function tipoArquivo(n){const x=norm(n);if(x.includes("ESPECIFICA")||/(^|\/)RDA/i.test(n))return"Especificação";if(/\.(docx?|xlsx?)$/i.test(n))return"Documento";return"Desenho / arte"}
+
+/* ---------- navegação ---------- */
+function nav(){
+ const c=t=>DB.itens.filter(i=>i.tipo===t).length;
+ let h=`<div class="navlabel">Início</div><button data-p="painel"><span class="ico">◧</span>Painel</button>`;let g="";
+ for(const [k,t] of Object.entries(TIPOS)){if(t.grupo!==g){g=t.grupo;h+=`<div class="navlabel">${g}</div>`}h+=`<button data-p="${k}"><span class="ico">${t.ico}</span>${t.nome}<span class="cnt">${c(k)}</span></button>`}
+ h+=`<div class="navlabel">Produtos</div><button data-p="produtos"><span class="ico">▥</span>Códigos e validade<span class="cnt">${DB.produtos.length}</span></button>
+ <button data-p="fornecedores"><span class="ico">☏</span>Fornecedores</button>
+ <div class="navlabel">Administração</div><button data-p="importar"><span class="ico">⇪</span>Importar pasta</button><button data-p="historico"><span class="ico">⟲</span>Histórico</button>`;
+ $("nav").innerHTML=h;
+ $("nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.p===page);b.onclick=()=>go(b.dataset.p)});
+}
+function go(p,f){page=p;if(f)filtros[p]={...(filtros[p]||{}),...f};$("sidebar").classList.remove("open");render();window.scrollTo(0,0)}
+function render(){
+ nav();const t=TIPOS[page];
+ $("crumb").innerHTML="Biblioteca técnica / <b>"+(t?t.nome:{painel:"Painel",produtos:"Códigos e validade",fornecedores:"Fornecedores",importar:"Importar pasta",historico:"Histórico"}[page])+"</b>";
+ if(t)return renderLista(page);
+ ({painel:renderPainel,produtos:renderProdutos,fornecedores:renderFornecedores,importar:renderImportar,historico:renderHistorico})[page]();
+}
+
+/* ---------- painel ---------- */
+function renderPainel(){
+ let cards="";for(const [k,t] of Object.entries(TIPOS)){const its=DB.itens.filter(i=>i.tipo===k),sem=its.filter(i=>!(i.arquivos||[]).length).length;
+  cards+=`<div class="stat" onclick="go('${k}')"><div class="label">${t.ico} ${t.nome}</div><div class="num">${its.length}</div><div class="hint">${sem?sem+" sem arquivo":"todos com arquivo"}</div></div>`}
+ cards+=`<div class="stat" onclick="go('produtos')"><div class="label">▥ Produtos</div><div class="num">${DB.produtos.length}</div><div class="hint">${DB.produtos.filter(p=>p.ean).length} com código de barras</div></div>`;
+ const pend=DB.itens.filter(i=>TIPOS[i.tipo]?.status&&(!i.especRevisada||!i.desenhoLancado));
+ const semArq=DB.itens.filter(i=>!(i.arquivos||[]).length);
+ const totArq=DB.itens.reduce((a,i)=>a+(i.arquivos||[]).length,0);
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">Desenvolvimento de Produtos</div><h1>Biblioteca técnica</h1><p class="sub">${DB.itens.length} itens cadastrados · ${totArq} arquivos · atualizado em ${fmtDate(DB.atualizado)}</p></div>
+ <div class="toolbar"><input id="gsearch" placeholder="Buscar em toda a biblioteca (código, descrição, fornecedor)..."></div></div>
+ <div id="gresult"></div>
+ <div class="stats">${cards}</div>
+ <div class="two"><div class="panel"><div class="panelhead"><h2>Especificação ou desenho pendente</h2><span class="badge amber">${pend.length}</span></div>${miniList(pend)}</div>
+ <div class="panel"><div class="panelhead"><h2>Itens sem arquivo anexado</h2><span class="badge red">${semArq.length}</span></div>${miniList(semArq)}</div></div>`;
+ const gs=$("gsearch");gs.oninput=()=>{const q=norm(gs.value);$("gresult").innerHTML=q.length<2?"":`<div class="panel"><div class="panelhead"><h2>Resultado da busca</h2></div>${miniList(DB.itens.filter(i=>norm(i.codigo+i.descricao+i.fornecedor+i.categoria).includes(q)),60)}</div>`};
+}
+function miniList(arr,max=12){if(!arr.length)return`<div class="empty">Nada pendente 🎉</div>`;
+ return`<div class="tablewrap"><table><tbody>${arr.slice(0,max).map(i=>`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td><td class="small">${esc(i.descricao||i.categoria||"")}</td><td><span class="badge gray">${TIPOS[i.tipo]?.um||i.tipo}</span></td></tr>`).join("")}</tbody></table></div>${arr.length>max?`<div class="panelbody small muted">e mais ${arr.length-max}…</div>`:""}`}
+
+/* ---------- lista por tipo ---------- */
+function renderLista(tipo){
+ const t=TIPOS[tipo],f=filtros[tipo]||(filtros[tipo]={});
+ const all=DB.itens.filter(i=>i.tipo===tipo);
+ const cats=[...new Set(all.map(i=>i.categoria).filter(Boolean))].sort(),forns=[...new Set(all.map(i=>i.fornecedor).filter(Boolean))].sort();
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">${t.grupo}</div><h1>${t.nome}</h1><p class="sub" id="cnt"></p></div>
+ <div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button><button class="btn primary" onclick="editItem(null,'${tipo}')">+ Novo ${t.um.toLowerCase()}</button></div></div>
+ <div class="panel"><div class="panelhead"><div class="toolbar" style="flex:1">
+  <input id="q" placeholder="Buscar código, descrição ou fornecedor..." value="${esc(f.q||"")}">
+  ${cats.length?`<select id="fc"><option value="">Todas as linhas</option>${cats.map(c=>`<option ${f.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
+  ${forns.length?`<select id="ff"><option value="">Todos os fornecedores</option>${forns.map(c=>`<option ${f.f===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
+  <select id="fs"><option value="">Todos</option><option value="sem" ${f.s==="sem"?"selected":""}>Sem arquivo</option><option value="com" ${f.s==="com"?"selected":""}>Com arquivo</option>${t.status?`<option value="pend" ${f.s==="pend"?"selected":""}>Especificação/desenho pendente</option>`:""}</select>
+ </div></div><div class="tablewrap" id="tbl"></div></div>`;
+ const draw=()=>{f.q=$("q").value;f.c=$("fc")?.value||"";f.f=$("ff")?.value||"";f.s=$("fs").value;const q=norm(f.q);
+  const rows=all.filter(i=>(!q||norm(i.codigo+" "+i.descricao+" "+i.fornecedor+" "+i.obs).includes(q))&&(!f.c||i.categoria===f.c)&&(!f.f||i.fornecedor===f.f)
+   &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
+   .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
+  $("cnt").textContent=rows.length+" de "+all.length+" itens";
+  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th><th>Descrição</th>${t.cat?"<th>Linha</th>":""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td><td>${esc(i.descricao)}</td>${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
+  <td>${n?`<a class="badge blue" onclick="event.stopPropagation();openFile('${esc(i.arquivos[0].path)}')" title="Abrir ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`};
+ ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
+}
+
+/* ---------- modal de item ---------- */
+function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
+function closeModal(){$("modalRoot").innerHTML=""}
+function editItem(id,tipoNovo){
+ const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
+ if(!it)return;const t=TIPOS[it.tipo],novo=!id;
+ const cats=[...new Set(DB.itens.filter(i=>i.tipo===it.tipo).map(i=>i.categoria).filter(Boolean))];
+ const forns=[...new Set(DB.itens.map(i=>i.fornecedor).filter(Boolean))].sort();
+ const fld=(k,l,full,extra="")=>`<div class="field ${full?"full":""}"><label>${l}</label><input id="f_${k}" value="${esc(it[k]||"")}" ${extra}></div>`;
+ modal(`<div class="modalhead"><div><div class="eyebrow">${t.um}</div><h3>${novo?"Novo cadastro":esc(it.codigo)}</h3></div><button class="btn small" onclick="closeModal()">✕</button></div>
+ <div class="modalbody"><div class="grid2">
+  ${fld("codigo","Código *")}${fld("descricao","Descrição")}
+  ${t.cat||cats.length?`<div class="field"><label>Linha / categoria</label><input id="f_categoria" list="dl_cat" value="${esc(it.categoria||"")}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>`:""}
+  ${["fds","ficha","laboratorio"].includes(it.tipo)?"":`<div class="field"><label>Fornecedor</label><input id="f_fornecedor" list="dl_forn" value="${esc(it.fornecedor||"")}"><datalist id="dl_forn">${forns.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+  ${fld("contato","Contato")}${fld("email","E-mail")}${fld("telefone","Telefone")}`}
+  ${t.origem?`<div class="field"><label>Hitech ou terceiro</label><select id="f_origem"><option></option>${["Hitech","Terceiro"].map(o=>`<option ${it.origem===o?"selected":""}>${o}</option>`).join("")}</select></div>`:""}
+  ${t.status?`<div class="field full" style="display:flex;gap:26px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="f_especRevisada" ${it.especRevisada?"checked":""}> Especificação revisada</label><label class="check"><input type="checkbox" id="f_desenhoLancado" ${it.desenhoLancado?"checked":""}> Desenho lançado</label></div>`:""}
+  <div class="field full"><label>Observações</label><textarea id="f_obs" rows="2">${esc(it.obs||"")}</textarea></div>
+ </div>
+ <div class="files"><h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Arquivos (${(it.arquivos||[]).length})</h3>
+  ${(it.arquivos||[]).map(f=>`<div class="file"><span>📄</span><div class="fn"><a onclick="openFile('${esc(f.path)}')">${esc(f.nome)}</a><div class="small muted">${fmtSize(f.tamanho)} · ${fmtDate(f.enviadoEm)} ${f.enviadoPor?"· "+esc(f.enviadoPor):""}</div></div>
+   <select class="small" onchange="setFileTipo('${it.id}','${esc(f.path)}',this.value)" style="border:1px solid var(--line);border-radius:6px;padding:4px">${TIPOS_ARQ.map(x=>`<option ${f.tipo===x?"selected":""}>${x}</option>`).join("")}</select>
+   <button class="btn small danger" onclick="delFile('${it.id}','${esc(f.path)}')">Excluir</button></div>`).join("")||`<p class="muted small">Nenhum arquivo anexado.</p>`}
+  <div class="drop" id="drop">Arraste arquivos aqui ou <button class="link" onclick="$('upIn').click()">escolha no computador</button><input type="file" id="upIn" multiple hidden></div>
+  <div class="small muted" id="upMsg" style="margin-top:6px">${novo?"Os arquivos são enviados depois que você salvar o cadastro.":""}</div></div>
+ </div>
+ <div class="modalfoot"><div>${novo?"":`<button class="btn danger" onclick="delItem('${it.id}')">Excluir cadastro</button>`}</div><div class="toolbar"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="saveBtn">Salvar</button></div></div>`);
+ let pend=[];
+ const add=fs=>{pend.push(...fs);$("upMsg").textContent=pend.length+" arquivo(s) a enviar: "+pend.map(f=>f.name).join(", ")+(novo?"":" — clique em Salvar.")};
+ $("upIn").onchange=e=>add([...e.target.files]);const dz=$("drop");
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");add([...e.dataTransfer.files])};
+ $("saveBtn").onclick=async()=>{
+  const v=k=>{const e=$("f_"+k);return e?(e.type==="checkbox"?e.checked:e.value.trim()):it[k]};
+  const item={id:it.id,tipo:it.tipo};for(const k of["codigo","descricao","categoria","fornecedor","contato","email","telefone","origem","especRevisada","desenhoLancado","obs"])item[k]=v(k)??"";
+  if(!item.codigo){alert("Informe o código.");return}
+  if(DB.itens.some(x=>x.id!==it.id&&x.tipo===it.tipo&&norm(x.codigo)===norm(item.codigo))){alert("Já existe "+t.um.toLowerCase()+" com o código "+item.codigo+".");return}
+  const b=$("saveBtn");b.disabled=true;b.textContent="Salvando...";
+  try{const ops=[{op:"upsertItem",item}];
+   for(const [n,f] of pend.entries()){b.textContent=`Enviando ${n+1}/${pend.length}...`;ops.push({op:"addFile",id:it.id,file:await uploadFile(f,it.tipo,item.codigo+"__"+f.name)})}
+   await commit(ops,(novo?"Cadastrou ":"Alterou ")+t.um.toLowerCase()+" "+item.codigo+(pend.length?` (+${pend.length} arquivo)`:""));closeModal();render()}
+  catch(e){alert("Não foi possível salvar: "+(e.message||e));b.disabled=false;b.textContent="Salvar"}};
+}
+async function delFile(id,path){const it=DB.itens.find(x=>x.id===id);if(!confirm("Excluir este arquivo do cadastro "+it.codigo+"? Ele não poderá ser recuperado."))return;
+ try{await commit([{op:"delFile",id,path}],"Excluiu arquivo de "+it.codigo);await sb.storage.from(BUCKET).remove([path]);editItem(id);render()}catch(e){alert("Erro: "+(e.message||e))}}
+async function setFileTipo(id,path,tipo){try{await commit([{op:"setFileTipo",id,path,tipo}],"Classificou arquivo de "+DB.itens.find(x=>x.id===id).codigo)}catch(e){alert("Erro: "+(e.message||e))}}
+async function delItem(id){const it=DB.itens.find(x=>x.id===id);if(!confirm(`Excluir o cadastro ${it.codigo} e seus ${(it.arquivos||[]).length} arquivo(s)? Não poderá ser recuperado.`))return;
+ try{await commit([{op:"delItem",id}],"Excluiu "+TIPOS[it.tipo].um.toLowerCase()+" "+it.codigo);const ps=(it.arquivos||[]).map(f=>f.path);if(ps.length)await sb.storage.from(BUCKET).remove(ps);closeModal();render()}catch(e){alert("Erro: "+(e.message||e))}}
+
+/* ---------- produtos: código de barras e validade ---------- */
+function baseHT(c){const m=String(c).toUpperCase().replace(/\s/g,"").replace(/(\d)-([A-Z]{1,2})(?![A-Z0-9])/,"$1$2").match(/HT-?([\d.]+[A-Z]?)/);return m?norm("HT"+m[1]):norm(c)}
+function docsDoProduto(p){const b=baseHT(p.codigo);return DB.itens.filter(i=>(i.tipo==="fds"||i.tipo==="ficha")&&baseHT(i.codigo)===b&&(i.arquivos||[]).length)}
+function renderProdutos(){
+ const f=filtros.produtos||(filtros.produtos={});const linhas=[...new Set(DB.produtos.map(p=>p.linha).filter(Boolean))].sort();
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">Produtos acabados</div><h1>Códigos de barras e validade</h1><p class="sub" id="cnt"></p></div>
+ <div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button><button class="btn primary" onclick="editProd(null)">+ Novo produto</button></div></div>
+ <div class="panel"><div class="panelhead"><div class="toolbar" style="flex:1"><input id="q" placeholder="Buscar código HT, descrição ou EAN..." value="${esc(f.q||"")}">
+ <select id="fl"><option value="">Todas as linhas</option>${linhas.map(l=>`<option ${f.l===l?"selected":""}>${esc(l)}</option>`).join("")}</select>
+ <select id="fs"><option value="">Todos</option><option value="semean" ${f.s==="semean"?"selected":""}>Sem código de barras</option><option value="semval" ${f.s==="semval"?"selected":""}>Sem validade</option></select></div></div><div class="tablewrap" id="tbl"></div></div>`;
+ const draw=()=>{f.q=$("q").value;f.l=$("fl").value;f.s=$("fs").value;const q=norm(f.q);
+  const rows=DB.produtos.filter(p=>(!q||norm(p.codigo+p.descricao+p.ean).includes(q))&&(!f.l||p.linha===f.l)&&(!f.s||(f.s==="semean"&&!p.ean)||(f.s==="semval"&&!p.validade))).sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
+  $("cnt").textContent=rows.length+" de "+DB.produtos.length+" produtos";
+  $("tbl").innerHTML=`<table><thead><tr><th>Código</th><th>Descrição</th><th>Código de barras (EAN-13)</th><th>Validade</th><th class="hide-m">Linha</th><th>FDS / ficha</th></tr></thead><tbody>${rows.map(p=>{const docs=docsDoProduto(p);return`<tr onclick="editProd('${p.id}')"><td class="code">${esc(p.codigo)}</td><td>${esc(p.descricao)}</td><td>${p.ean?`<span class="${eanOk(p.ean)?"":"badge red"}" title="${eanOk(p.ean)?"":"Dígito verificador não confere"}">${esc(p.ean)}</span>`:'<span class="badge gray">—</span>'}</td><td>${p.validade?esc(p.validade):'<span class="badge amber">Sem validade</span>'}</td><td class="small hide-m">${esc(p.linha)}</td>
+  <td>${docs.map(d=>`<a class="badge blue" onclick="event.stopPropagation();openFile('${esc(d.arquivos[0].path)}')">${d.tipo==="fds"?"FDS":"Ficha"}</a>`).join(" ")||'<span class="muted small">—</span>'}</td></tr>`}).join("")}</tbody></table>`};
+ $("q").oninput=draw;$("fl").onchange=draw;$("fs").onchange=draw;draw();
+}
+function eanOk(e){if(!/^\d{13}$/.test(e))return false;let s=0;for(let i=0;i<12;i++)s+=+e[i]*(i%2?3:1);return (10-s%10)%10===+e[12]}
+function eanSvg(e){if(!eanOk(e))return"";const L=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"],G=L.map(x=>[...x].map(c=>c==="0"?"1":"0").reverse().join("")),R=L.map(x=>[...x].map(c=>c==="0"?"1":"0").join(""));
+ const P=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"][+e[0]];let b="101";for(let i=1;i<7;i++)b+=(P[i-1]==="L"?L:G)[+e[i]];b+="01010";for(let i=7;i<13;i++)b+=R[+e[i]];b+="101";
+ let r="";[...b].forEach((c,i)=>{if(c==="1")r+=`<rect x="${i+9}" y="0" width="1" height="${i<3||(i>=45&&i<50)||i>=92?54:48}"/>`});
+ return`<svg viewBox="0 0 113 64" xmlns="http://www.w3.org/2000/svg" style="height:90px;background:#fff">${r}<text x="2" y="62" font-size="9" font-family="monospace">${e[0]}</text><text x="14" y="62" font-size="9" font-family="monospace" letter-spacing="1.6">${e.slice(1,7)}</text><text x="60" y="62" font-size="9" font-family="monospace" letter-spacing="1.6">${e.slice(7)}</text></svg>`}
+function editProd(id){
+ const p=id?DB.produtos.find(x=>x.id===id):{id:uid("prod"),codigo:"",descricao:"",ean:"",validade:"",linha:""};const novo=!id;
+ const linhas=[...new Set(DB.produtos.map(p=>p.linha).filter(Boolean))],vals=[...new Set(DB.produtos.map(p=>p.validade).filter(Boolean))];
+ modal(`<div class="modalhead"><div><div class="eyebrow">Produto</div><h3>${novo?"Novo produto":esc(p.codigo)}</h3></div><button class="btn small" onclick="closeModal()">✕</button></div>
+ <div class="modalbody"><div class="grid2">
+ <div class="field"><label>Código HT *</label><input id="p_codigo" value="${esc(p.codigo)}"></div><div class="field"><label>Descrição</label><input id="p_descricao" value="${esc(p.descricao)}"></div>
+ <div class="field"><label>Código de barras (EAN-13)</label><input id="p_ean" inputmode="numeric" maxlength="13" value="${esc(p.ean)}"></div>
+ <div class="field"><label>Validade</label><input id="p_validade" list="dl_v" value="${esc(p.validade)}"><datalist id="dl_v">${vals.map(v=>`<option value="${esc(v)}">`).join("")}</datalist></div>
+ <div class="field"><label>Linha</label><input id="p_linha" list="dl_l" value="${esc(p.linha)}"><datalist id="dl_l">${linhas.map(v=>`<option value="${esc(v)}">`).join("")}</datalist></div>
+ <div class="field ean"><label>Visualização</label><div id="eanv">${eanSvg(p.ean)}</div></div></div>
+ <div class="files">${docsDoProduto(p).map(d=>`<div class="file"><span>📄</span><div class="fn"><a onclick="openFile('${esc(d.arquivos[0].path)}')">${TIPOS[d.tipo].um}: ${esc(d.codigo)} ${esc(d.descricao)}</a></div></div>`).join("")}</div></div>
+ <div class="modalfoot"><div>${novo?"":`<button class="btn danger" id="pdel">Excluir produto</button>`}</div><div class="toolbar"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="psave">Salvar</button></div></div>`);
+ $("p_ean").oninput=e=>{$("eanv").innerHTML=eanSvg(e.target.value.trim())||(e.target.value.length===13?'<span class="badge red">Dígito verificador não confere</span>':"")};
+ if(!novo)$("pdel").onclick=async()=>{if(!confirm("Excluir o produto "+p.codigo+"?"))return;await commit([{op:"delProd",id:p.id}],"Excluiu produto "+p.codigo);closeModal();render()};
+ $("psave").onclick=async()=>{const prod={id:p.id};for(const k of["codigo","descricao","ean","validade","linha"])prod[k]=$("p_"+k).value.trim();
+  if(!prod.codigo){alert("Informe o código.");return}
+  if(prod.ean&&!eanOk(prod.ean)&&!confirm("O dígito verificador do código de barras não confere. Salvar mesmo assim?"))return;
+  const dup=prod.ean&&DB.produtos.find(x=>x.id!==p.id&&x.ean===prod.ean);if(dup&&!confirm("Este código de barras já está no produto "+dup.codigo+". Salvar mesmo assim?"))return;
+  try{await commit([{op:"upsertProd",prod}],(novo?"Cadastrou":"Alterou")+" produto "+prod.codigo);closeModal();render()}catch(e){alert("Erro: "+(e.message||e))}};
+}
+
+/* ---------- fornecedores ---------- */
+function renderFornecedores(){
+ const m={};for(const i of DB.itens){if(!i.fornecedor)continue;const k=norm(i.fornecedor);const r=m[k]||(m[k]={nome:i.fornecedor,contatos:new Set(),emails:new Set(),fones:new Set(),tipos:{}});
+  if(i.contato)r.contatos.add(i.contato);if(i.email)r.emails.add(i.email);if(i.telefone)r.fones.add(i.telefone);r.tipos[i.tipo]=(r.tipos[i.tipo]||0)+1}
+ const rows=Object.values(m).sort((a,b)=>a.nome.localeCompare(b.nome));
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">Contatos</div><h1>Fornecedores</h1><p class="sub">${rows.length} fornecedores, montados a partir dos cadastros. Para alterar um contato, edite o item.</p></div><div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button></div></div>
+ <div class="panel"><div class="tablewrap"><table><thead><tr><th>Fornecedor</th><th>Fornece</th><th>Contato</th><th>E-mail</th><th>Telefone</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td class="code">${esc(r.nome)}</td><td>${Object.entries(r.tipos).map(([t,n])=>`<a class="badge gray" onclick="go('${t}',{f:'${esc(r.nome).replace(/'/g,"\\'")}'})">${TIPOS[t].nome}: ${n}</a>`).join(" ")}</td><td class="small">${esc([...r.contatos].join(", "))}</td><td class="small">${[...r.emails].map(e=>esc(e)).join("<br>")}</td><td class="small">${[...r.fones].map(e=>esc(e)).join("<br>")}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* ---------- histórico ---------- */
+function renderHistorico(){
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">Administração</div><h1>Histórico de alterações</h1><p class="sub">Últimas 200 alterações. Uma cópia diária dos dados fica guardada no armazenamento.</p></div></div>
+ <div class="panel"><div class="tablewrap"><table><thead><tr><th>Quando</th><th>Quem</th><th>O que</th></tr></thead><tbody>${(DB.log||[]).map(l=>`<tr><td class="small">${fmtDate(l.quando)}</td><td class="small">${esc(l.quem)}</td><td>${esc(l.acao)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">Nenhuma alteração ainda.</td></tr>`}</tbody></table></div></div>`;
+}
+
+/* ---------- importação da pasta ---------- */
+const EXT=/\.(pdf|jpe?g|png|docx?|xlsx?)$/i;
+function classificar(rel){
+ const parts=rel.split("/"),fn=parts[parts.length-1],segs=parts.slice(0,-1).map(norm),stem=fn.replace(/\.[^.]+$/,"").replace(/\s+/g," ").trim();
+ if(fn.startsWith("~$")||!EXT.test(fn))return null;
+ const has=s=>segs.some(x=>x.includes(s));
+ const limpa=s=>s.replace(/\s*\(\d+\)\s*$/,"").replace(/\s*-\s*Atalho$/i,"").trim();
+ if(has("PLANILHASDECADARELACAO"))return null;
+ let tipo,codigo=limpa(stem),categoria="",descricao="";
+ if(has("CAIXAS")){tipo="caixa";codigo=limpa(stem.replace(/especifica[cç][aã]o/ig,"").replace(/\s+2$/,"").trim());const forn=parts[parts.findIndex(p=>norm(p)==="CAIXAS")+1];if(forn&&!EXT.test(forn))descricao="";}
+ else if(has("FRASCOS"))tipo="frasco";
+ else if(has("TAMPAS")){tipo="tampa";codigo=limpa(stem.replace(/^especifica[cç][aã]o\s*/i,""))}
+ else if(has("ROTULOS")){const sub=parts[parts.findIndex(p=>norm(p).includes("ROTULOS"))+1]||"";
+  tipo=norm(sub)==="ETIQUETAS"||/^ETI/i.test(stem)?"etiqueta":"rotulo";
+  if(!norm(sub).includes("ESPECIFICACAO")&&!EXT.test(sub))categoria=titleCase(sub.replace(/^R[ÓO]TULOS?\s*/i,""));}
+ else if(has("FDS")){tipo="fds";const m=stem.match(/^(HT-?\s?[\d.]+[A-Z]*(?:-(?:FL|[A-Z]{1,2}))?)\s*-?\s*(.*)$/i);if(m){codigo=m[1].replace(/\s/g,"");descricao=titleCase(m[2].replace(/\s*-\s*FDS.*$/i,"").replace(/\s*-?\s*Hi Tech/ig,"").replace(/^-\s*/,""))}
+  const sub=parts[parts.findIndex(p=>norm(p).includes("FDS"))+1];if(sub&&!EXT.test(sub))categoria=sub}
+ else if(has("MODELODEFICHAS")){tipo="ficha";codigo="Modelo "+stem.replace(/FICHA_T[ÉE]CNICA_/i,"").replace(/_/g," ");categoria="Modelos";descricao="Modelo de ficha técnica"}
+ else if(has("FICHASTECNICAS")){tipo="ficha";codigo=limpa(stem.replace(/-CURVAS$/i,"").replace(/_+/g," "))}
+ else if(has("ENSAIOS")){tipo="laboratorio";codigo=titleCase(stem);categoria="Relatório de ensaio"}
+ else if(has("AMOSTRAS")){tipo="laboratorio";codigo=titleCase(stem);categoria="Análise de amostra"}
+ else if(/^ata_/i.test(fn)){tipo="laboratorio";codigo=stem.replace(/_/g," ");categoria="Ata de aprovação"}
+ else if(/analise|^HT-/i.test(fn)&&/\.pdf$/i.test(fn)){tipo="laboratorio";codigo=titleCase(stem);categoria="Análise de amostra"}
+ else return null;
+ categoria=categoria.replace(/Flu[íi]dos/i,"Fluidos");
+ return{tipo,codigo:codigo.trim(),categoria,descricao,rel,fn};
+}
+function acharItem(c){const n=norm(c.codigo);return DB.itens.find(i=>i.tipo===c.tipo&&norm(i.codigo)===n)}
+function renderImportar(){
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">Administração</div><h1>Importar a pasta do Desenvolvimento</h1><p class="sub">Escolha a pasta (por exemplo, a unidade B:\\). O sistema lê as subpastas, liga cada arquivo ao cadastro pelo código e envia para o armazenamento. Arquivos já enviados não são enviados de novo.</p></div></div>
+ <div class="panel"><div class="panelbody"><div class="drop" id="idrop"><b>Escolha a pasta inteira</b><br><span class="small">Caixas, frascos, tampas, rótulos, FDS, fichas técnicas, ensaios e amostras</span><br><br>
+ <button class="btn primary" onclick="$('dirIn').click()">📁 Escolher pasta</button> <button class="btn" onclick="$('filesIn').click()">Ou escolher arquivos soltos</button>
+ <input type="file" id="dirIn" webkitdirectory directory multiple hidden><input type="file" id="filesIn" multiple hidden></div>
+ <div id="ires"></div></div></div>`;
+ const pick=fs=>preparar([...fs].map(f=>({file:f,rel:f.webkitRelativePath||f.name})));
+ $("dirIn").onchange=e=>pick(e.target.files);$("filesIn").onchange=e=>pick(e.target.files);
+}
+let FILA=[];
+function preparar(lista){
+ FILA=[];let ign=0;
+ for(const x of lista){const c=classificar(x.rel);if(!c){ign++;continue}
+  const it=acharItem(c);const ja=it&&(it.arquivos||[]).some(f=>f.nome===x.file.name&&f.tamanho===x.file.size);
+  FILA.push({...c,file:x.file,item:it,ja})}
+ const novos=FILA.filter(f=>!f.item),env=FILA.filter(f=>!f.ja),porTipo={};FILA.forEach(f=>porTipo[f.tipo]=(porTipo[f.tipo]||0)+1);
+ $("ires").innerHTML=`<div style="margin-top:18px"><p><b>${lista.length}</b> arquivos lidos · <b>${FILA.length}</b> reconhecidos · ${ign} ignorados (planilhas, atalhos, arquivos temporários).</p>
+ <p>${Object.entries(porTipo).map(([t,n])=>`<span class="badge gray">${TIPOS[t].nome}: ${n}</span>`).join(" ")}</p>
+ <p><span class="badge green">${FILA.length-novos.length} ligados a cadastros existentes</span> <span class="badge amber">${novos.length} vão criar cadastro novo</span> <span class="badge blue">${FILA.length-env.length} já enviados antes</span></p>
+ ${env.length?`<button class="btn primary" id="goImp">Enviar ${env.length} arquivo(s)</button>`:`<p class="muted">Nada novo para enviar.</p>`}
+ <div class="progress hidden" id="iprog" style="margin-top:14px"><i></i></div><div class="small muted" id="istat"></div>
+ <details style="margin-top:12px"><summary class="small">Ver lista</summary><div class="tablewrap" style="max-height:380px"><table><thead><tr><th>Arquivo</th><th>Tipo</th><th>Código</th><th>Situação</th></tr></thead><tbody>${FILA.map(f=>`<tr><td class="small">${esc(f.rel)}</td><td>${TIPOS[f.tipo].um}</td><td class="code">${esc(f.codigo)}</td><td>${f.ja?'<span class="badge blue">Já enviado</span>':f.item?'<span class="badge green">Cadastro existente</span>':'<span class="badge amber">Cadastro novo</span>'}</td></tr>`).join("")}</tbody></table></div></details>
+ <div class="log hidden" id="ilog"></div></div>`;
+ if(env.length)$("goImp").onclick=()=>enviarFila(env);
+}
+async function enviarFila(lista){
+ $("goImp").disabled=true;$("iprog").classList.remove("hidden");const log=$("ilog");let ok=0,falha=0,ops=[];
+ let chain=Promise.resolve();const flush=()=>chain=chain.then(async()=>{if(!ops.length)return;const o=ops;ops=[];await commit(o,`Importou ${o.length} arquivo(s) da pasta`)});
+ const W=3;let idx=0;
+ const worker=async()=>{while(idx<lista.length){const f=lista[idx++];
+  try{const file=await uploadFile(f.file,f.tipo,f.rel);
+   const item={id:f.item?.id||uid(f.tipo),tipo:f.tipo,codigo:f.codigo,descricao:f.descricao,categoria:f.categoria,fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:f.item?"":"Criado na importação da pasta: "+f.rel};
+   ops.push(f.item?{op:"addFile",id:f.item.id,item,file}:{op:"addFile",item,file});ok++}
+  catch(e){falha++;log.classList.remove("hidden");log.textContent+=`✗ ${f.rel}: ${e.message||e}\n`}
+  $("iprog").firstElementChild.style.width=((ok+falha)/lista.length*100)+"%";$("istat").textContent=`${ok+falha} de ${lista.length} · ${ok} enviados · ${falha} com erro`;
+  if(ops.length>=40)await flush().catch(e=>{log.classList.remove("hidden");log.textContent+="✗ Falha ao salvar: "+e.message+"\n"})}};
+ await Promise.all(Array.from({length:W},worker));
+ try{await flush()}catch(e){log.classList.remove("hidden");log.textContent+="✗ Falha ao salvar: "+e.message+"\n"}
+ $("istat").textContent=`Concluído: ${ok} arquivo(s) enviados${falha?`, ${falha} com erro (veja abaixo)`:""}.`;nav();
+}
+init();
+</script>
+</body>
+</html>
