@@ -188,8 +188,16 @@ async function writeData(d){
 }
 async function refresh(silent){
  if(!silent)setSync("Sincronizando...");
- try{const d=await fetchData();if(d.__novo){setSync("Criando a base inicial...");await writeData(d)}DB=d;render();setSync("Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
+ try{const d=await fetchData();if(d.__novo){setSync("Criando a base inicial...");await writeData(d)}DB=d;await migrar();render();setSync("Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
  catch(e){console.error(e);setSync("Falha ao sincronizar",true);if(!silent)alert("Não foi possível carregar os dados: "+(e.message||e))}
+}
+/* ajustes únicos na base, feitos uma vez só */
+async function migrar(){
+ const M="apagar-rotulos-da-planilha-2026-12-10";
+ if((DB.migracoes||[]).includes(M))return;
+ const ops=DB.itens.filter(i=>i.tipo==="rotulo"&&/^rotulo-\d{4}$/.test(i.id)&&!(i.arquivos||[]).length).map(i=>({op:"delItem",id:i.id}));
+ ops.push({op:"mig",nome:M});
+ await commit(ops,`Apagou ${ops.length-1} rótulos importados da planilha (cadastro será feito item por item)`);
 }
 /* Cada alteração é uma lista de operações aplicada sobre a versão mais nova do servidor, para não apagar o que outra pessoa salvou */
 function applyOps(d,ops){
@@ -202,6 +210,7 @@ function applyOps(d,ops){
   else if(o.op==="delFile"){const it=d.itens.find(x=>x.id===o.id);if(it)it.arquivos=(it.arquivos||[]).filter(f=>f.path!==o.path)}
   else if(o.op==="setFileTipo"){const it=d.itens.find(x=>x.id===o.id);const f=it&&it.arquivos.find(f=>f.path===o.path);if(f)f.tipo=o.tipo}
   else if(o.op==="upsertProd"){const i=d.produtos.findIndex(x=>x.id===o.prod.id);if(i>=0)d.produtos[i]={...d.produtos[i],...o.prod};else d.produtos.push(o.prod)}
+  else if(o.op==="mig"){d.migracoes=d.migracoes||[];if(!d.migracoes.includes(o.nome))d.migracoes.push(o.nome)}
   else if(o.op==="delProd")d.produtos=d.produtos.filter(x=>x.id!==o.id);
  }
 }
