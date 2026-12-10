@@ -44,7 +44,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f8fbff}
 .badge.green{background:#e3f4ec;color:var(--green)}.badge.red{background:#fbe9e9;color:var(--red)}.badge.amber{background:#fdf3e1;color:var(--amber)}.badge.gray{background:#eef2f6;color:#5b6b7d}.badge.blue{background:#e7efff;color:var(--blue)}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .modalback{position:fixed;inset:0;background:rgba(10,22,36,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal{background:#fff;border-radius:14px;width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal{background:#fff;border-radius:14px;width:min(1100px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modalhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.modalhead h3{margin:0;color:var(--navy)}
 .modalbody{padding:18px 20px;overflow:auto}.modalfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.field label{display:block;font-size:12px;font-weight:700;color:#4a5a6b;margin-bottom:5px}.field.full{grid-column:1/-1}
@@ -54,6 +54,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f8fbff}
 .drop{border:2px dashed #c9d5e2;border-radius:12px;padding:26px;text-align:center;color:var(--muted);background:#fafcff}.drop.over{border-color:var(--orange);background:#fff6ef}
 .progress{height:10px;background:#eef2f6;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--orange);width:0;transition:width .2s}
 .ean svg{height:42px;display:block}
+.viewer{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 14px;background:#f8fafc}.viewer .vh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff;font-weight:650}
+.viewer iframe{width:100%;height:70vh;border:0;display:block;background:#525659}.viewer img{max-width:100%;max-height:70vh;display:block;margin:auto}.file.on{border-color:var(--orange);background:#fff6ef}
 .log{font-size:12px;color:var(--muted);max-height:260px;overflow:auto;white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:10px;margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 /* login */
@@ -214,6 +216,20 @@ async function openFile(path){
  if(error){if(w)w.close();alert("Não foi possível abrir o arquivo: "+error.message);return}
  if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
 }
+async function viewFile(path,nome){
+ const v=$("viewer");if(!v){openFile(path);return}
+ document.querySelectorAll(".file").forEach(e=>e.classList.toggle("on",e.dataset.path===path));
+ v.innerHTML=`<div class="viewer"><div class="vh"><span>Carregando ${esc(nome)}...</span></div></div>`;
+ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+ if(error){v.innerHTML=`<p class="badge red">Não foi possível abrir: ${esc(error.message)}</p>`;return}
+ const u=data.signedUrl,ext=(nome.split(".").pop()||"").toLowerCase();
+ let corpo;
+ if(ext==="pdf")corpo=`<iframe src="${u}#view=FitH" title="${esc(nome)}"></iframe>`;
+ else if(/^(jpe?g|png|gif|webp)$/.test(ext))corpo=`<img src="${u}" alt="${esc(nome)}">`;
+ else corpo=`<div class="empty">Este tipo de arquivo (.${esc(ext)}) não abre dentro do site. Use o botão Baixar.</div>`;
+ v.innerHTML=`<div class="viewer"><div class="vh"><span>📄 ${esc(nome)}</span><span class="toolbar"><a class="btn small" href="${u}&download=${encodeURIComponent(nome)}">⇩ Baixar</a><button class="btn small" onclick="openFile('${esc(path)}')">↗ Nova aba</button><button class="btn small" onclick="$('viewer').innerHTML='';document.querySelectorAll('.file').forEach(e=>e.classList.remove('on'))">✕ Fechar</button></span></div>${corpo}</div>`;
+ v.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
 async function uploadFile(file,tipo,relName){
  const path=ROOT+"arquivos/"+tipo+"/"+safeName(relName||file.name);
  let {error}=await sb.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});
@@ -279,10 +295,10 @@ function renderLista(tipo){
    &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
    .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
   $("cnt").textContent=rows.length+" de "+all.length+" itens";
-  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th><th>Descrição</th>${t.cat?"<th>Linha</th>":""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
-  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td><td>${esc(i.descricao)}</td>${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th>${tipo==="caixa"?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td>${tipo==="caixa"?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${tipo==="fds"||tipo==="ficha"||tipo==="laboratorio"?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
   ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
-  <td>${n?`<a class="badge blue" onclick="event.stopPropagation();openFile('${esc(i.arquivos[0].path)}')" title="Abrir ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`};
+  <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`};
  ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
 }
 
@@ -291,28 +307,30 @@ function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="i
 function closeModal(){$("modalRoot").innerHTML=""}
 function editItem(id,tipoNovo){
  const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
- if(!it)return;const t=TIPOS[it.tipo],novo=!id;
+ if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=it.tipo==="caixa";
  const cats=[...new Set(DB.itens.filter(i=>i.tipo===it.tipo).map(i=>i.categoria).filter(Boolean))];
  const forns=[...new Set(DB.itens.map(i=>i.fornecedor).filter(Boolean))].sort();
  const fld=(k,l,full,extra="")=>`<div class="field ${full?"full":""}"><label>${l}</label><input id="f_${k}" value="${esc(it[k]||"")}" ${extra}></div>`;
  modal(`<div class="modalhead"><div><div class="eyebrow">${t.um}</div><h3>${novo?"Novo cadastro":esc(it.codigo)}</h3></div><button class="btn small" onclick="closeModal()">✕</button></div>
  <div class="modalbody"><div class="grid2">
-  ${fld("codigo","Código *")}${fld("descricao","Descrição")}
+  ${fld("codigo","Código *")}${simples?"":fld("descricao","Descrição")}
   ${t.cat||cats.length?`<div class="field"><label>Linha / categoria</label><input id="f_categoria" list="dl_cat" value="${esc(it.categoria||"")}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>`:""}
   ${["fds","ficha","laboratorio"].includes(it.tipo)?"":`<div class="field"><label>Fornecedor</label><input id="f_fornecedor" list="dl_forn" value="${esc(it.fornecedor||"")}"><datalist id="dl_forn">${forns.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
-  ${fld("contato","Contato")}${fld("email","E-mail")}${fld("telefone","Telefone")}`}
+  ${simples?"":fld("contato","Contato")+fld("email","E-mail")+fld("telefone","Telefone")}`}
   ${t.origem?`<div class="field"><label>Hitech ou terceiro</label><select id="f_origem"><option></option>${["Hitech","Terceiro"].map(o=>`<option ${it.origem===o?"selected":""}>${o}</option>`).join("")}</select></div>`:""}
   ${t.status?`<div class="field full" style="display:flex;gap:26px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="f_especRevisada" ${it.especRevisada?"checked":""}> Especificação revisada</label><label class="check"><input type="checkbox" id="f_desenhoLancado" ${it.desenhoLancado?"checked":""}> Desenho lançado</label></div>`:""}
-  <div class="field full"><label>Observações</label><textarea id="f_obs" rows="2">${esc(it.obs||"")}</textarea></div>
+  ${simples?"":`<div class="field full"><label>Observações</label><textarea id="f_obs" rows="2">${esc(it.obs||"")}</textarea></div>`}
  </div>
  <div class="files"><h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Arquivos (${(it.arquivos||[]).length})</h3>
-  ${(it.arquivos||[]).map(f=>`<div class="file"><span>📄</span><div class="fn"><a onclick="openFile('${esc(f.path)}')">${esc(f.nome)}</a><div class="small muted">${fmtSize(f.tamanho)} · ${fmtDate(f.enviadoEm)} ${f.enviadoPor?"· "+esc(f.enviadoPor):""}</div></div>
+  ${(it.arquivos||[]).map(f=>`<div class="file" data-path="${esc(f.path)}"><span>📄</span><div class="fn"><a onclick="viewFile('${esc(f.path)}','${esc(f.nome).replace(/'/g,"\\'")}')">${esc(f.nome)}</a><div class="small muted">${fmtSize(f.tamanho)} · ${fmtDate(f.enviadoEm)} ${f.enviadoPor?"· "+esc(f.enviadoPor):""}</div></div>
    <select class="small" onchange="setFileTipo('${it.id}','${esc(f.path)}',this.value)" style="border:1px solid var(--line);border-radius:6px;padding:4px">${TIPOS_ARQ.map(x=>`<option ${f.tipo===x?"selected":""}>${x}</option>`).join("")}</select>
    <button class="btn small danger" onclick="delFile('${it.id}','${esc(f.path)}')">Excluir</button></div>`).join("")||`<p class="muted small">Nenhum arquivo anexado.</p>`}
+  <div id="viewer"></div>
   <div class="drop" id="drop">Arraste arquivos aqui ou <button class="link" onclick="$('upIn').click()">escolha no computador</button><input type="file" id="upIn" multiple hidden></div>
   <div class="small muted" id="upMsg" style="margin-top:6px">${novo?"Os arquivos são enviados depois que você salvar o cadastro.":""}</div></div>
  </div>
  <div class="modalfoot"><div>${novo?"":`<button class="btn danger" onclick="delItem('${it.id}')">Excluir cadastro</button>`}</div><div class="toolbar"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="saveBtn">Salvar</button></div></div>`);
+ if((it.arquivos||[]).length)viewFile(it.arquivos[0].path,it.arquivos[0].nome);
  let pend=[];
  const add=fs=>{pend.push(...fs);$("upMsg").textContent=pend.length+" arquivo(s) a enviar: "+pend.map(f=>f.name).join(", ")+(novo?"":" — clique em Salvar.")};
  $("upIn").onchange=e=>add([...e.target.files]);const dz=$("drop");
