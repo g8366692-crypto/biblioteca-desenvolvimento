@@ -193,20 +193,14 @@ async function refresh(silent){
  catch(e){console.error(e);setSync("Falha ao sincronizar",true);if(!silent)alert("Não foi possível carregar os dados: "+(e.message||e))}
 }
 /* ajustes únicos na base, feitos uma vez só */
-async function migrar(){await migrar1();await migrar2()}
-async function migrar1(){
- const M="apagar-rotulos-da-planilha-2026-12-10";
- if((DB.migracoes||[]).includes(M))return;
- const ops=DB.itens.filter(i=>i.tipo==="rotulo"&&/^rotulo-\d{4}$/.test(i.id)&&!(i.arquivos||[]).length).map(i=>({op:"delItem",id:i.id}));
- ops.push({op:"mig",nome:M});
- await commit(ops,`Apagou ${ops.length-1} rótulos importados da planilha (cadastro será feito item por item)`);
-}
-async function migrar2(){
- const M="apagar-etiquetas-da-planilha-2026-12-10";
- if((DB.migracoes||[]).includes(M))return;
- const ops=DB.itens.filter(i=>i.tipo==="etiqueta"&&/^etiqueta-\d{4}$/.test(i.id)&&!(i.arquivos||[]).length).map(i=>({op:"delItem",id:i.id}));
- ops.push({op:"mig",nome:M});
- await commit(ops,`Apagou ${ops.length-1} etiquetas importadas da planilha (cadastro será feito item por item)`);
+async function migrar(){
+ const feitas=DB.migracoes||[],ops=[],msgs=[];
+ for(const [M,tipo,nome] of [["apagar-rotulos-da-planilha-2026-12-10","rotulo","rótulos"],["apagar-etiquetas-da-planilha-2026-12-10","etiqueta","etiquetas"]]){
+  if(feitas.includes(M))continue;
+  const del=DB.itens.filter(i=>i.tipo===tipo&&new RegExp("^"+tipo+"-\\d{4}$").test(i.id)&&!(i.arquivos||[]).length);
+  del.forEach(i=>ops.push({op:"delItem",id:i.id}));ops.push({op:"mig",nome:M});msgs.push(del.length+" "+nome);
+ }
+ if(ops.length)await commit(ops,"Apagou "+msgs.join(" e ")+" importados da planilha (cadastro será feito item por item)");
 }
 /* Cada alteração é uma lista de operações aplicada sobre a versão mais nova do servidor, para não apagar o que outra pessoa salvou */
 function applyOps(d,ops){
