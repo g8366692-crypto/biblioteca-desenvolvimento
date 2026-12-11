@@ -245,6 +245,9 @@ async function refresh(silent){
 }
 /* rótulos que estão na pasta B:\\RELAÇÃO DE RÓTULOS (código = nome do arquivo, linha = subpasta) */
 const ROTULOS_PASTA=[["R-2030 F", "Aditivos Para Combustível"], ["R-2030 V", "Aditivos Para Combustível"], ["R-2040 F", "Aditivos Para Combustível"], ["R-2040 V", "Aditivos Para Combustível"], ["R-2050 F", "Aditivos Para Combustível"], ["R-2050 V", "Aditivos Para Combustível"], ["R-2055 VERSO", "Aditivos Para Combustível"], ["R-2055 FRENTE", "Aditivos Para Combustível"], ["R-2055 GARGALO", "Aditivos Para Combustível"], ["R-2070 S10", "Aditivos Para Combustível"], ["R-2075 PRIME CLEAN FLEX", "Aditivos Para Combustível"], ["R-2080 F", "Aditivos Para Combustível"], ["R-2080 V", "Aditivos Para Combustível"], ["R-2090 F", "Aditivos Para Combustível"], ["R-2090 V", "Aditivos Para Combustível"], ["HT-2240 CURVAS balde 2.8 3 cores", "Pasta Em Gel"], ["R-HT2245", "Pasta Em Gel"], ["ETI-10000-20l", "20L"], ["ETI-100080AZUL-20L", "20L"], ["ETI-10040-20L", "20L"], ["ETI-10080-20L", "20L"], ["ETI-10080V-20L", "20L"], ["ETI-10090-20L", "20L"], ["ETI-2000-20L", "20L"], ["ETI-2000R-20L", "20L"], ["ETI-2000V-20L", "20L"], ["ETI-2010-20L", "20L"], ["ETI-5000FL-20L", "20L"], ["ETI-5001G-20L", "20L"], ["ETI-5001GV-20L", "20L"], ["ETI-5002G-20L", "20L"], ["ETI-5010FL -20L", "20L"], ["ETI-5050-20L", "20L"], ["ETI-5070 TB", "20L"], ["HT-1001 20L", "20L"], ["HT-5060-TB", "20L"], ["R-10000-5L F", "5L"], ["R-10000-5L V", "5L"], ["R-1001-5L F", "5L"], ["R-10040-5L F", "5L"], ["R-10040-5L V", "5L"], ["R-10080-5L F", "5L"], ["R-10080-5L V", "5L"], ["R-10080V F-5L", "5L"], ["R-10080V V-5L", "5L"], ["R-10090-5L F", "5L"], ["R-10090-5L V", "5L"], ["R-2000-5L F", "5L"], ["R-2000-5L V", "5L"], ["R-2010 500 ML F- 5L", "5L"], ["R-2010 500ML V-5L", "5L"], ["R-5000FL-5L F", "5L"], ["R-5000FL-5L V", "5L"], ["R-5001G-5L F", "5L"], ["R-5001G-5L V", "5L"], ["R-5001GV-5L F", "5L"], ["R-5001GV-5L V", "5L"], ["R-5002G-5L F", "5L"], ["R-5002G-5L V", "5L"], ["R-5010FL-5L F", "5L"], ["R-5010FL-5L V", "5L"], ["R-5050-5L F", "5L"], ["R-5050-5L V", "5L"], ["R-7000 TREATMENT F", "Aditivo Linha Motor"], ["R-7000 TREATMENT V", "Aditivo Linha Motor"], ["R-7020 F", "Aditivo Linha Motor"], ["R-7020 V", "Aditivo Linha Motor"], ["R-7040 STOP SMOKE F", "Aditivo Linha Motor"], ["R-7040 STOP SMOKE V", "Aditivo Linha Motor"], ["R-10000 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10000 M F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10000 M V", "Aditivos E Protetivos Para Arrefecimento"], ["R-10000 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-1001 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-1001 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-10040 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10040 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 F VERDE", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 V VERDE", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 VERDE M FRENTE", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080 VERDE M VERSO", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080M F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10080M V", "Aditivos E Protetivos Para Arrefecimento"], ["R-10090 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-10090 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-11000 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-11000 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-11010 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-11010 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-2000 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-2000 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-2010 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-2010 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-2010R F", "Aditivos E Protetivos Para Arrefecimento"], ["R-2010R V", "Aditivos E Protetivos Para Arrefecimento"], ["R-2020 IVERTER X F", "Aditivos E Protetivos Para Arrefecimento"], ["R-2020 IVERTER X V", "Aditivos E Protetivos Para Arrefecimento"], ["R-2060 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-2060 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5000FL", "Aditivos E Protetivos Para Arrefecimento"], ["R-5001G F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5001G V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5002G F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5002G V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5010FL F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5010FL V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5020", "Aditivos E Protetivos Para Arrefecimento"], ["R-5050 F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5050 V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5060R F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5060R V", "Aditivos E Protetivos Para Arrefecimento"], ["R-5060V F", "Aditivos E Protetivos Para Arrefecimento"], ["R-5060V V", "Aditivos E Protetivos Para Arrefecimento"], ["R-4020 LIMPA CONTATO", "Aerossol"], ["R-4030 SILICONE", "Aerossol"], ["R-4090 GRAXA", "Aerossol"], ["R- MOTORFIX D3 200", "Fluidos De Freio"], ["R- WURTH D3 500 V", "Fluidos De Freio"], ["R-6000 DOT 3 500", "Fluidos De Freio"], ["R-6000 DOT 3 M", "Fluidos De Freio"], ["R-6010 DOT4 M", "Fluidos De Freio"], ["R-6010 F", "Fluidos De Freio"], ["R-6010 V", "Fluidos De Freio"], ["R-6020 V", "Fluidos De Freio"], ["R-6020 F", "Fluidos De Freio"], ["R-6040 LV V", "Fluidos De Freio"], ["R-6040 LV", "Fluidos De Freio"], ["R-6050 DOT 5 F", "Fluidos De Freio"], ["R-6050 DOT 5 V", "Fluidos De Freio"], ["R-6050-DOT5.1-500ML", "Fluidos De Freio"], ["R-6060 F", "Fluidos De Freio"], ["R-6060 V", "Fluidos De Freio"], ["R-AUTHOMIX-DOT3-500ml", "Fluidos De Freio"], ["R-AuthoMixDOT4 500ML", "Fluidos De Freio"], ["R-CHPARTS DOT 4 F", "Fluidos De Freio"], ["R-CHPARTS DOT 4 V", "Fluidos De Freio"], ["R-DEITON DOT3 200ML", "Fluidos De Freio"], ["R-DEITON DOT3 500ML F", "Fluidos De Freio"], ["R-DEITON DOT3 500ML V", "Fluidos De Freio"], ["R-DEITON DOT4 200ML", "Fluidos De Freio"], ["R-DEITON DOT4 500ML F", "Fluidos De Freio"], ["R-DEITON DOT4 500ML V", "Fluidos De Freio"], ["R-DOT 5.1 MOTORFIX", "Fluidos De Freio"], ["R-EATON DOT4 500ML F", "Fluidos De Freio"], ["R-EATON DOT4 500ML V", "Fluidos De Freio"], ["R-MOTORFIX D3 500 F", "Fluidos De Freio"], ["R-MOTORFIX D3 500 V", "Fluidos De Freio"], ["R-MOTORFIX D4 200", "Fluidos De Freio"], ["R-MOTORFIX D4 500 F", "Fluidos De Freio"], ["R-MOTORFIX D4 500 V", "Fluidos De Freio"], ["R-MOTORFIX DOT4LV 500ML", "Fluidos De Freio"], ["R-MOTORFIX_DOT 3 500ML", "Fluidos De Freio"], ["R-WURTH D3 500 F", "Fluidos De Freio"], ["R-WURTH D4 500 F", "Fluidos De Freio"], ["R-WURTH D4 500 V", "Fluidos De Freio"], ["R-WURTH DOT4 500ML", "Fluidos De Freio"]];
+function linhaPorCodigo(c){const m=String(c).match(/(\d{4,6})/);if(!m)return"";let n=+m[1];if(n>=100000)n=Math.floor(n/10);
+ if(n>=2030&&n<=2099&&n!==2060)return"Aditivos Para Combustível";if([1001,2000,2010,2020,2060].includes(n)||(n>=5000&&n<=5099)||(n>=10000&&n<=11999))return"Aditivos E Protetivos Para Arrefecimento";
+ if(n>=7000&&n<=7099)return"Aditivo Linha Motor";if(n>=4000&&n<=4099)return"Aerossol";if(n>=6000&&n<=6099)return"Fluidos De Freio";if(n>=2240&&n<=2249)return"Pasta Em Gel";return""}
 /* ajustes únicos na base, feitos uma vez só */
 async function migrar(){
  const feitas=DB.migracoes||[],ops=[],msgs=[];
@@ -261,6 +264,13 @@ async function migrar(){
   const ops2=novos.map(([codigo,categoria],k)=>({op:"upsertItem",item:{id:"rotulo-p"+String(k+1).padStart(3,"0"),tipo:"rotulo",codigo,descricao:"",categoria,fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:""}}));
   ops2.push({op:"mig",nome:M2});
   await commit(ops2,`Cadastrou ${novos.length} rótulos a partir da pasta RELAÇÃO DE RÓTULOS`);
+ }
+ const M3="rotulos-volume-2026-12-11";
+ if(!(DB.migracoes||[]).includes(M3)&&(DB.migracoes||[]).includes("rotulos-da-pasta-2026-12-11")){
+  const ops3=DB.itens.filter(i=>i.tipo==="rotulo"&&!i.volume).map(i=>{const c=String(i.categoria||"").toUpperCase(),v=c==="20L"?"20L":c==="5L"?"5L":"1L";
+   return{op:"upsertItem",item:{id:i.id,tipo:"rotulo",volume:v,categoria:(v!=="1L"&&(c==="20L"||c==="5L"))?linhaPorCodigo(i.codigo):i.categoria}}});
+  ops3.push({op:"mig",nome:M3});
+  await commit(ops3,`Separou ${ops3.length-1} rótulos nas subpastas 1L, 5L e 20L`);
  }
 }
 /* Cada alteração é uma lista de operações aplicada sobre a versão mais nova do servidor, para não apagar o que outra pessoa salvou */
@@ -321,16 +331,18 @@ function tipoArquivo(n){const x=norm(n);if(x.includes("ESPECIFICA")||/(^|\/)RDA/
 /* ---------- navegação ---------- */
 const PASTAS=[
  {id:"emb",nome:"Embalagens",cor:"#f5b80c",itens:["caixa","frasco","tampa"]},
- {id:"rot",nome:"Rótulos",cor:"#3474dc",itens:["rotulo","etiqueta"]},
+ {id:"rot",nome:"Rótulos",cor:"#3474dc",itens:["rotgrupo"],tipos:["rotulo","etiqueta"]},
  {id:"doc",nome:"Documentos",cor:"#17927a",itens:["fds","ficha","laboratorio"]},
  {id:"prod",nome:"Produtos",cor:"#6f5acd",itens:["produtos","fornecedores"]}];
-const NOMES={painel:"Início",produtos:"Códigos e validade",fornecedores:"Fornecedores",importar:"Importar pasta",historico:"Histórico"};
+const VOLUMES=["1L","5L","20L"];
+const NOMES={rotgrupo:"Rótulos",painel:"Início",produtos:"Códigos e validade",fornecedores:"Fornecedores",importar:"Importar pasta",historico:"Histórico"};
 const PAL={emb:["#ffd75a","#f5b80c","#d99c00","#e3a600","#10243a",".82"],rot:["#7aa6f3","#3474dc","#1f55b0","#2a63c4","#ffffff",".92"],doc:["#5cc2a2","#17927a","#0c6e55","#118068","#ffffff",".92"],prod:["#a594e8","#6f5acd","#523fae","#5f4bbd","#ffffff",".92"]};
 const ICONES={
  caixa:'<path d="M-9-4l9-5 9 5v10l-9 5-9-5z M-9-4l9 5 9-5 M0 1v10"></path>',
  frasco:'<path d="M-3-11h6v4c4 1 6 4 6 8v9a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-9c0-4 2-7 6-8z"></path>',
  tampa:'<path d="M-10-2h20v8a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2z M-8-2c0-6 16-6 16 0 M-6 1v5M-2 1v5M2 1v5M6 1v5"></path>',
  rotulo:'<path d="M-11-8h13l9 8-9 8h-13z"></path><circle cx="-5" cy="0" r="2"></circle>',
+ rotgrupo:'<path d="M-11-8h13l9 8-9 8h-13z"></path><circle cx="-5" cy="0" r="2"></circle>',
  etiqueta:'<rect x="-11" y="-8" width="22" height="16" rx="2"></rect><path d="M-7-3h14M-7 2h9"></path>',
  fds:'<path d="M0-11l11 19h-22z M0-4v6 M0 5v.5"></path>',
  ficha:'<path d="M-8-11h11l5 5v17h-16z M3-11v5h5 M-4-1h8M-4 3h8M-4 7h5"></path>',
@@ -353,19 +365,23 @@ function fornecedoresLista(){const m=new Set();DB.itens.forEach(i=>{if(i.fornece
 function infoModulo(k){
  if(TIPOS[k]){const its=DB.itens.filter(i=>i.tipo===k),n=its.length,com=its.filter(i=>(i.arquivos||[]).length).length;
   return{nome:TIPOS[k].nome,cnt:n+(n===1?" item":" itens"),meta:!n?"pasta vazia":com?`${com} com arquivo`:"nenhum arquivo",pct:n?Math.round(com/n*100):0,cheia:n>0}}
+ if(k==="rotgrupo"){const its=DB.itens.filter(i=>i.tipo==="rotulo"||i.tipo==="etiqueta"),n=its.length,com=its.filter(i=>(i.arquivos||[]).length).length;return{nome:"Rótulos e etiquetas",cnt:n+(n===1?" item":" itens"),meta:"Subpastas: 1L · 5L · 20L · Etiquetas",pct:n?Math.round(com/n*100):0,cheia:n>0}}
  if(k==="produtos"){const n=DB.produtos.length,e=DB.produtos.filter(p=>p.ean).length;return{nome:"Códigos e validade",cnt:String(n),meta:`${e} com EAN-13`,pct:n?Math.round(e/n*100):0,cheia:n>0}}
  const f=fornecedoresLista().size;return{nome:"Fornecedores",cnt:String(f),meta:"contatos cadastrados",pct:f?100:0,cheia:f>0};
 }
 function nav(){}
 function crumbs(){
  if(page==="painel")return`<span style="color:#f0a35e">Início</span>`;
+ const fim=t=>`<span style="color:#dfe6ee;margin:0">${t}</span>`;
+ if(page==="rotgrupo")return`<a onclick="go('painel')">Início</a><span>›</span>${fim("Rótulos")}`;
+ if(page==="rotulo"||page==="etiqueta"){const v=filtros.rotulo?.v;return`<a onclick="go('painel')">Início</a><span>›</span><a onclick="go('rotgrupo')">Rótulos</a><span>›</span>${fim(page==="etiqueta"?"Etiquetas":v?"Rótulos "+v:"Todos os rótulos")}`}
  const g=PASTAS.find(p=>p.itens.includes(page));
- return`<a onclick="go('painel')">Início</a><span>›</span>${g?`${g.nome}<span>›</span>`:""}<span style="color:#dfe6ee;margin:0">${TIPOS[page]?TIPOS[page].nome:NOMES[page]}</span>`;
+ return`<a onclick="go('painel')">Início</a><span>›</span>${g?`${g.nome}<span>›</span>`:""}${fim(TIPOS[page]?TIPOS[page].nome:NOMES[page])}`;
 }
 function go(p,f){if(p!==page)SEL.clear();page=p;if(f)filtros[p]={...(filtros[p]||{}),...f};$("userMenu")?.classList.add("hidden");$("gres")?.classList.add("hidden");render();window.scrollTo(0,0)}
 function render(){
  const t=TIPOS[page];document.title=(page==="painel"?"Biblioteca Técnica":(t?t.nome:NOMES[page])+" · Biblioteca Técnica")+" · HiTech";
- if(t)renderLista(page);else({painel:renderPainel,produtos:renderProdutos,fornecedores:renderFornecedores,importar:renderImportar,historico:renderHistorico})[page]();
+ if(t)renderLista(page);else({rotgrupo:renderRotGrupo,painel:renderPainel,produtos:renderProdutos,fornecedores:renderFornecedores,importar:renderImportar,historico:renderHistorico})[page]();
  const eb=document.querySelector("#content .pagehead .eyebrow");if(eb){eb.className="crumbs";eb.innerHTML=crumbs()}
 }
 
@@ -374,7 +390,7 @@ function renderPainel(){
  FID=0;
  const pend=DB.itens.filter(i=>TIPOS[i.tipo]?.status&&(!i.especRevisada||!i.desenhoLancado));
  const ean=DB.produtos.filter(p=>p.ean).length,nPastas=Object.keys(TIPOS).length;
- const sec=g=>`<section class="sec"><div class="sh"><i style="background:${g.cor}"></i><h2>${g.nome}</h2><span>${g.itens.filter(k=>TIPOS[k]).length?DB.itens.filter(i=>g.itens.includes(i.tipo)).length+" itens":DB.produtos.length+" produtos"}</span></div>
+ const sec=g=>`<section class="sec"><div class="sh"><i style="background:${g.cor}"></i><h2>${g.nome}</h2><span>${g.id!=="prod"?DB.itens.filter(i=>(g.tipos||g.itens).includes(i.tipo)).length+" itens":DB.produtos.length+" produtos"}</span></div>
   <div class="tiles" style="grid-template-columns:repeat(${g.itens.length},minmax(0,1fr))">${g.itens.map(k=>{const m=infoModulo(k);return`<a class="tile" onclick="go('${k}')"><div class="top">${pastaSvg(g.id,k,m.cheia)}<span class="cnt">${m.cnt}</span></div><div><div class="nm">${m.nome}</div><div class="mt">${m.meta}</div></div><div class="bar"><i style="width:${m.pct}%;background:${g.cor}"></i></div></a>`}).join("")}</div></section>`;
  const motivo=i=>!i.especRevisada&&!i.desenhoLancado?"Especificação e desenho":!i.especRevisada?"Especificação":"Desenho";
  const log=(DB.log||[]).slice(0,3);
@@ -386,6 +402,18 @@ function renderPainel(){
  ${pend.slice(0,5).map(i=>`<div class="prow" onclick="editItem('${i.id}')"><div style="flex:1;min-width:0"><div class="c">${esc(i.codigo)}</div><div class="d">${TIPOS[i.tipo].um}${i.origem?" · "+esc(i.origem):""}</div></div><span class="badge amber">${motivo(i)}</span><span style="color:#6f8193">›</span></div>`).join("")||`<div class="empty" style="padding:20px">Nada pendente</div>`}</div>
  <div class="side"><div class="hd"><h2>Atividade recente</h2><a onclick="go('historico')">Histórico</a></div>
  ${log.map(l=>`<div class="act"><i></i><div><b>${esc(nomeDe(l.quem))}</b> ${esc(l.acao.charAt(0).toLowerCase()+l.acao.slice(1))}<small>${fmtDate(l.quando).replace(" "," · ")}</small></div></div>`).join("")||`<div class="act"><div>Nenhuma alteração ainda.</div></div>`}</div></aside></div>`;
+}
+function renderRotGrupo(){
+ FID=0;const rot=DB.itens.filter(i=>i.tipo==="rotulo"),eti=DB.itens.filter(i=>i.tipo==="etiqueta");
+ const tile=(nome,its,click,mod,extra="")=>{const n=its.length,com=its.filter(i=>(i.arquivos||[]).length).length;return`<a class="tile" onclick="${click}"><div class="top">${pastaSvg("rot",mod,n>0)}<span class="cnt">${n} ${n===1?"item":"itens"}</span></div><div><div class="nm">${nome}</div><div class="mt">${!n?"pasta vazia":com?com+" com arquivo":"nenhum arquivo"}${extra}</div></div><div class="bar"><i style="width:${n?Math.round(com/n*100):0}%;background:#3474dc"></i></div></a>`};
+ const semVol=rot.filter(i=>!VOLUMES.includes(i.volume));
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow"></div><h1>Rótulos</h1><p class="sub">${rot.length} rótulos e ${eti.length} etiquetas, separados em subpastas</p></div>
+ <div class="toolbar"><button class="btn" onclick="go('rotulo',{v:''})">Ver todos os rótulos</button><button class="btn primary" onclick="filtros.rotulo={...(filtros.rotulo||{}),v:''};editItem(null,'rotulo')">+ Novo rótulo</button></div></div>
+ <div class="sec"><div class="sh"><i style="background:#3474dc"></i><h2>Subpastas</h2><span>clique para abrir</span></div>
+ <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
+ ${VOLUMES.map(v=>tile("Rótulos "+v,rot.filter(i=>i.volume===v),`go('rotulo',{v:'${v}'})`,"rotulo")).join("")}
+ ${tile("Etiquetas",eti,"go('etiqueta')","etiqueta")}
+ ${semVol.length?tile("Sem volume definido",semVol,"go('rotulo',{v:'-'})","rotulo"):""}</div></div>`;
 }
 function verPendencias(){const pend=DB.itens.filter(i=>TIPOS[i.tipo]?.status&&(!i.especRevisada||!i.desenhoLancado));
  modal(`<div class="modalhead"><div><div class="eyebrow">Pendências</div><h3>Especificação ou desenho pendente (${pend.length})</h3></div><button class="btn small" onclick="closeModal()">✕</button></div><div class="modalbody" style="padding:0">${pend.map(i=>`<div class="prow" onclick="closeModal();editItem('${i.id}')"><div style="flex:1"><div class="c">${esc(i.codigo)}</div><div class="d">${TIPOS[i.tipo].um}</div></div><span class="badge ${i.especRevisada?"green":"amber"}">Especificação</span><span class="badge ${i.desenhoLancado?"green":"amber"}">Desenho</span></div>`).join("")}</div>`)}
@@ -435,9 +463,10 @@ async function excluirSel(){
 /* ---------- lista por tipo ---------- */
 function renderLista(tipo){
  const t=TIPOS[tipo],f=filtros[tipo]||(filtros[tipo]={});
- const all=DB.itens.filter(i=>i.tipo===tipo);
+ const isRot=tipo==="rotulo",fv=isRot?(f.v||""):"";
+ const all=DB.itens.filter(i=>i.tipo===tipo&&(!fv||(fv==="-"?!VOLUMES.includes(i.volume):i.volume===fv)));
  const cats=[...new Set(all.map(i=>i.categoria).filter(Boolean))].sort(),forns=[...new Set(all.map(i=>i.fornecedor).filter(Boolean))].sort();
- $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">${t.grupo}</div><h1>${t.nome}</h1><p class="sub" id="cnt"></p></div>
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">${t.grupo}</div><h1>${isRot&&fv?(fv==="-"?"Rótulos sem volume":"Rótulos "+fv):t.nome}</h1><p class="sub" id="cnt"></p></div>
  <div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button><button class="btn primary" onclick="editItem(null,'${tipo}')">+ ${["caixa","tampa","etiqueta","fds","ficha"].includes(tipo)?"Nova":"Novo"} ${t.um.toLowerCase()==="fds"?"FDS":t.um.toLowerCase()}</button></div></div>
  <div class="panel"><div class="panelhead"><div class="toolbar" style="flex:1">
   <input id="q" placeholder="Buscar código, descrição ou fornecedor..." value="${esc(f.q||"")}">
@@ -451,8 +480,8 @@ function renderLista(tipo){
    &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
    .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
   $("cnt").textContent=rows.length+" de "+all.length+" itens";VIS=rows.map(i=>i.id);
-  $("tbl").innerHTML=rows.length?`<table><thead><tr>${selTh()}<th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
-  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')">${selTd(i.id)}<td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  $("tbl").innerHTML=rows.length?`<table><thead><tr>${selTh()}<th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${isRot&&!fv?"<th>Volume</th>":""}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')">${selTd(i.id)}<td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${isRot&&!fv?`<td>${i.volume?`<span class="badge blue" style="cursor:default">${esc(i.volume)}</span>`:'<span class="badge gray">—</span>'}</td>`:""}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
   ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
   <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`;updSel()};
  ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
@@ -470,6 +499,7 @@ function editItem(id,tipoNovo){
  modal(`<div class="modalhead"><div><div class="eyebrow">${t.um}</div><h3>${novo?"Novo cadastro":esc(it.codigo)}</h3></div><button class="btn small" onclick="closeModal()">✕</button></div>
  <div class="modalbody"><div class="grid2">
   ${fld("codigo","Código *")}${simples?"":fld("descricao","Descrição")}
+  ${it.tipo==="rotulo"?`<div class="field"><label>Volume (subpasta)</label><select id="f_volume">${VOLUMES.map(v=>`<option ${(it.volume||(novo?(VOLUMES.includes(filtros.rotulo?.v)?filtros.rotulo.v:"1L"):""))===v?"selected":""}>${v}</option>`).join("")}</select></div>`:""}
   ${t.cat||cats.length?`<div class="field"><label>Linha / categoria</label><input id="f_categoria" list="dl_cat" value="${esc(it.categoria||"")}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>`:""}
   ${SEM_FORN.includes(it.tipo)?"":`<div class="field"><label>Fornecedor</label><input id="f_fornecedor" list="dl_forn" value="${esc(it.fornecedor||"")}"><datalist id="dl_forn">${forns.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
   ${simples?"":fld("contato","Contato")+fld("email","E-mail")+fld("telefone","Telefone")}`}
@@ -493,7 +523,7 @@ function editItem(id,tipoNovo){
  dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");add([...e.dataTransfer.files])};
  $("saveBtn").onclick=async()=>{
   const v=k=>{const e=$("f_"+k);return e?(e.type==="checkbox"?e.checked:e.value.trim()):it[k]};
-  const item={id:it.id,tipo:it.tipo};for(const k of["codigo","descricao","categoria","fornecedor","contato","email","telefone","origem","especRevisada","desenhoLancado","obs"])item[k]=v(k)??"";
+  const item={id:it.id,tipo:it.tipo};for(const k of["codigo","descricao","categoria","volume","fornecedor","contato","email","telefone","origem","especRevisada","desenhoLancado","obs"])item[k]=v(k)??"";
   if(!item.codigo){alert("Informe o código.");return}
   if(DB.itens.some(x=>x.id!==it.id&&x.tipo===it.tipo&&norm(x.codigo)===norm(item.codigo))){alert("Já existe "+t.um.toLowerCase()+" com o código "+item.codigo+".");return}
   const b=$("saveBtn");b.disabled=true;b.textContent="Salvando...";
