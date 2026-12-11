@@ -335,6 +335,19 @@ const PASTAS=[
  {id:"doc",nome:"Documentos",cor:"#17927a",itens:["fds","ficha","laboratorio"]},
  {id:"prod",nome:"Produtos",cor:"#6f5acd",itens:["produtos","fornecedores"]}];
 const VOLUMES=["1L","5L","20L"];
+/* subpastas de Rótulos, na mesma ordem da pasta B:\\RELAÇÃO DE RÓTULOS */
+const SUBROT=[
+ {k:"eti",nome:"Etiquetas"},
+ {k:"comb",nome:"Rótulo Aditivos para Combustível",linha:"ADITIVOSPARACOMBUSTIVEL",ic:"rotulo"},
+ {k:"gel",nome:"Rótulo Pasta em Gel",linha:"PASTAEMGEL",ic:"rotulo"},
+ {k:"5L",nome:"Rótulos 5L",vol:"5L",ic:"rotulo"},
+ {k:"20L",nome:"Rótulos 20L",vol:"20L",ic:"rotulo"},
+ {k:"motor",nome:"Rótulos Aditivo Linha Motor",linha:"ADITIVOLINHAMOTOR",ic:"rotulo"},
+ {k:"arref",nome:"Rótulos Aditivos e Protetivos para Arrefecimento",linha:"ADITIVOSEPROTETIVOSPARAARREFECIMENTO",ic:"rotulo"},
+ {k:"aer",nome:"Rótulos Aerossol",linha:"AEROSSOL",ic:"rotulo"},
+ {k:"freio",nome:"Rótulos Fluídos de Freio",linha:"FLUIDOSDEFREIO",ic:"rotulo"}];
+function subpastaDe(i){if(i.volume==="5L"||i.volume==="20L")return i.volume;const n=norm(i.categoria||"");const s=SUBROT.find(x=>x.linha&&x.linha===n);return s?s.k:"outros"}
+function nomeSub(k){return k==="outros"?"Rótulos sem subpasta":(SUBROT.find(x=>x.k===k)||{}).nome||"Rótulos"}
 const NOMES={rotgrupo:"Rótulos",painel:"Início",produtos:"Códigos e validade",fornecedores:"Fornecedores",importar:"Importar pasta",historico:"Histórico"};
 const PAL={emb:["#ffd75a","#f5b80c","#d99c00","#e3a600","#10243a",".82"],rot:["#7aa6f3","#3474dc","#1f55b0","#2a63c4","#ffffff",".92"],doc:["#5cc2a2","#17927a","#0c6e55","#118068","#ffffff",".92"],prod:["#a594e8","#6f5acd","#523fae","#5f4bbd","#ffffff",".92"]};
 const ICONES={
@@ -374,7 +387,7 @@ function crumbs(){
  if(page==="painel")return`<span style="color:#f0a35e">Início</span>`;
  const fim=t=>`<span style="color:#dfe6ee;margin:0">${t}</span>`;
  if(page==="rotgrupo")return`<a onclick="go('painel')">Início</a><span>›</span>${fim("Rótulos")}`;
- if(page==="rotulo"||page==="etiqueta"){const v=filtros.rotulo?.v;return`<a onclick="go('painel')">Início</a><span>›</span><a onclick="go('rotgrupo')">Rótulos</a><span>›</span>${fim(page==="etiqueta"?"Etiquetas":v?"Rótulos "+v:"Todos os rótulos")}`}
+ if(page==="rotulo"||page==="etiqueta"){const sp=filtros.rotulo?.sp;return`<a onclick="go('painel')">Início</a><span>›</span><a onclick="go('rotgrupo')">Rótulos</a><span>›</span>${fim(page==="etiqueta"?"Etiquetas":sp?nomeSub(sp):"Todos os rótulos")}`}
  const g=PASTAS.find(p=>p.itens.includes(page));
  return`<a onclick="go('painel')">Início</a><span>›</span>${g?`${g.nome}<span>›</span>`:""}${fim(TIPOS[page]?TIPOS[page].nome:NOMES[page])}`;
 }
@@ -405,15 +418,14 @@ function renderPainel(){
 }
 function renderRotGrupo(){
  FID=0;const rot=DB.itens.filter(i=>i.tipo==="rotulo"),eti=DB.itens.filter(i=>i.tipo==="etiqueta");
- const tile=(nome,its,click,mod,extra="")=>{const n=its.length,com=its.filter(i=>(i.arquivos||[]).length).length;return`<a class="tile" onclick="${click}"><div class="top">${pastaSvg("rot",mod,n>0)}<span class="cnt">${n} ${n===1?"item":"itens"}</span></div><div><div class="nm">${nome}</div><div class="mt">${!n?"pasta vazia":com?com+" com arquivo":"nenhum arquivo"}${extra}</div></div><div class="bar"><i style="width:${n?Math.round(com/n*100):0}%;background:#3474dc"></i></div></a>`};
- const semVol=rot.filter(i=>!VOLUMES.includes(i.volume));
+ const tile=(nome,its,click,mod)=>{const n=its.length,com=its.filter(i=>(i.arquivos||[]).length).length;return`<a class="tile" onclick="${click}"><div class="top">${pastaSvg("rot",mod,n>0)}<span class="cnt">${n} ${n===1?"item":"itens"}</span></div><div><div class="nm" style="font-size:15px">${nome}</div><div class="mt">${!n?"pasta vazia":com?com+" com arquivo":"nenhum arquivo"}</div></div><div class="bar"><i style="width:${n?Math.round(com/n*100):0}%;background:#3474dc"></i></div></a>`};
+ const outros=rot.filter(i=>subpastaDe(i)==="outros");
  $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow"></div><h1>Rótulos</h1><p class="sub">${rot.length} rótulos e ${eti.length} etiquetas, separados em subpastas</p></div>
- <div class="toolbar"><button class="btn" onclick="go('rotulo',{v:''})">Ver todos os rótulos</button><button class="btn primary" onclick="filtros.rotulo={...(filtros.rotulo||{}),v:''};editItem(null,'rotulo')">+ Novo rótulo</button></div></div>
+ <div class="toolbar"><button class="btn" onclick="go('rotulo',{sp:''})">Ver todos os rótulos</button><button class="btn primary" onclick="filtros.rotulo={...(filtros.rotulo||{}),sp:''};editItem(null,'rotulo')">+ Novo rótulo</button></div></div>
  <div class="sec"><div class="sh"><i style="background:#3474dc"></i><h2>Subpastas</h2><span>clique para abrir</span></div>
- <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
- ${VOLUMES.map(v=>tile("Rótulos "+v,rot.filter(i=>i.volume===v),`go('rotulo',{v:'${v}'})`,"rotulo")).join("")}
- ${tile("Etiquetas",eti,"go('etiqueta')","etiqueta")}
- ${semVol.length?tile("Sem volume definido",semVol,"go('rotulo',{v:'-'})","rotulo"):""}</div></div>`;
+ <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+ ${SUBROT.map(x=>x.k==="eti"?tile("Etiquetas",eti,"go('etiqueta')","etiqueta"):tile(x.nome,rot.filter(i=>subpastaDe(i)===x.k),`go('rotulo',{sp:'${x.k}'})`,"rotulo")).join("")}
+ ${outros.length?tile("Rótulos sem subpasta",outros,"go('rotulo',{sp:'outros'})","rotulo"):""}</div></div>`;
 }
 function verPendencias(){const pend=DB.itens.filter(i=>TIPOS[i.tipo]?.status&&(!i.especRevisada||!i.desenhoLancado));
  modal(`<div class="modalhead"><div><div class="eyebrow">Pendências</div><h3>Especificação ou desenho pendente (${pend.length})</h3></div><button class="btn small" onclick="closeModal()">✕</button></div><div class="modalbody" style="padding:0">${pend.map(i=>`<div class="prow" onclick="closeModal();editItem('${i.id}')"><div style="flex:1"><div class="c">${esc(i.codigo)}</div><div class="d">${TIPOS[i.tipo].um}</div></div><span class="badge ${i.especRevisada?"green":"amber"}">Especificação</span><span class="badge ${i.desenhoLancado?"green":"amber"}">Desenho</span></div>`).join("")}</div>`)}
@@ -463,10 +475,10 @@ async function excluirSel(){
 /* ---------- lista por tipo ---------- */
 function renderLista(tipo){
  const t=TIPOS[tipo],f=filtros[tipo]||(filtros[tipo]={});
- const isRot=tipo==="rotulo",fv=isRot?(f.v||""):"";
- const all=DB.itens.filter(i=>i.tipo===tipo&&(!fv||(fv==="-"?!VOLUMES.includes(i.volume):i.volume===fv)));
+ const isRot=tipo==="rotulo",fv=isRot?(f.sp||""):"";
+ const all=DB.itens.filter(i=>i.tipo===tipo&&(!fv||subpastaDe(i)===fv));
  const cats=[...new Set(all.map(i=>i.categoria).filter(Boolean))].sort(),forns=[...new Set(all.map(i=>i.fornecedor).filter(Boolean))].sort();
- $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">${t.grupo}</div><h1>${isRot&&fv?(fv==="-"?"Rótulos sem volume":"Rótulos "+fv):t.nome}</h1><p class="sub" id="cnt"></p></div>
+ $("content").innerHTML=`<div class="pagehead"><div><div class="eyebrow">${t.grupo}</div><h1>${isRot&&fv?nomeSub(fv):t.nome}</h1><p class="sub" id="cnt"></p></div>
  <div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button><button class="btn primary" onclick="editItem(null,'${tipo}')">+ ${["caixa","tampa","etiqueta","fds","ficha"].includes(tipo)?"Nova":"Novo"} ${t.um.toLowerCase()==="fds"?"FDS":t.um.toLowerCase()}</button></div></div>
  <div class="panel"><div class="panelhead"><div class="toolbar" style="flex:1">
   <input id="q" placeholder="Buscar código, descrição ou fornecedor..." value="${esc(f.q||"")}">
@@ -480,8 +492,8 @@ function renderLista(tipo){
    &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
    .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
   $("cnt").textContent=rows.length+" de "+all.length+" itens";VIS=rows.map(i=>i.id);
-  $("tbl").innerHTML=rows.length?`<table><thead><tr>${selTh()}<th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${isRot&&!fv?"<th>Volume</th>":""}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
-  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')">${selTd(i.id)}<td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${isRot&&!fv?`<td>${i.volume?`<span class="badge blue" style="cursor:default">${esc(i.volume)}</span>`:'<span class="badge gray">—</span>'}</td>`:""}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  $("tbl").innerHTML=rows.length?`<table><thead><tr>${selTh()}<th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${isRot&&(!fv||fv==="5L"||fv==="20L")?"":isRot?"<th>Volume</th>":""}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')">${selTd(i.id)}<td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${isRot&&(!fv||fv==="5L"||fv==="20L")?"":isRot?`<td>${i.volume?`<span class="badge blue" style="cursor:default">${esc(i.volume)}</span>`:'<span class="badge gray">—</span>'}</td>`:""}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
   ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
   <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`;updSel()};
  ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
@@ -491,7 +503,8 @@ function renderLista(tipo){
 function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
 function closeModal(){$("modalRoot").innerHTML="";document.body.style.overflow=""}
 function editItem(id,tipoNovo){
- const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
+ const spN=tipoNovo==="rotulo"?SUBROT.find(x=>x.k===filtros.rotulo?.sp&&x.linha):null;
+ const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:spN?spN.nome.replace(/^R[óo]tulos?\s*/i,""):"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
  if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=SIMPLES.includes(it.tipo);
  const cats=[...new Set(DB.itens.filter(i=>i.tipo===it.tipo).map(i=>i.categoria).filter(Boolean))];
  const forns=[...new Set(DB.itens.map(i=>i.fornecedor).filter(Boolean))].sort();
@@ -499,7 +512,7 @@ function editItem(id,tipoNovo){
  modal(`<div class="modalhead"><div><div class="eyebrow">${t.um}</div><h3>${novo?"Novo cadastro":esc(it.codigo)}</h3></div><button class="btn small" onclick="closeModal()">✕</button></div>
  <div class="modalbody"><div class="grid2">
   ${fld("codigo","Código *")}${simples?"":fld("descricao","Descrição")}
-  ${it.tipo==="rotulo"?`<div class="field"><label>Volume (subpasta)</label><select id="f_volume">${VOLUMES.map(v=>`<option ${(it.volume||(novo?(VOLUMES.includes(filtros.rotulo?.v)?filtros.rotulo.v:"1L"):""))===v?"selected":""}>${v}</option>`).join("")}</select></div>`:""}
+  ${it.tipo==="rotulo"?`<div class="field"><label>Volume</label><select id="f_volume">${VOLUMES.map(v=>`<option ${(it.volume||(novo?(["5L","20L"].includes(filtros.rotulo?.sp)?filtros.rotulo.sp:"1L"):""))===v?"selected":""}>${v}</option>`).join("")}</select></div>`:""}
   ${t.cat||cats.length?`<div class="field"><label>Linha / categoria</label><input id="f_categoria" list="dl_cat" value="${esc(it.categoria||"")}"><datalist id="dl_cat">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>`:""}
   ${SEM_FORN.includes(it.tipo)?"":`<div class="field"><label>Fornecedor</label><input id="f_fornecedor" list="dl_forn" value="${esc(it.fornecedor||"")}"><datalist id="dl_forn">${forns.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
   ${simples?"":fld("contato","Contato")+fld("email","E-mail")+fld("telefone","Telefone")}`}
