@@ -90,7 +90,8 @@ tr.on{background:rgba(232,116,42,.08)}tr.on:hover{background:rgba(232,116,42,.12
 .progress{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--orange);width:0;transition:width .2s}
 .ean svg{height:42px;display:block;border-radius:6px}
 .viewer{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 14px;background:#0d1117}.viewer .vh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600}
-.viewer iframe{width:100%;height:70vh;border:0;display:block;background:#525659}.viewer img{max-width:100%;max-height:70vh;display:block;margin:auto}.file.on{border-color:var(--orange);background:rgba(232,116,42,.08)}
+.viewer.full{position:fixed;inset:0;z-index:300;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;background:#0b0e13}.viewer.full iframe{flex:1;height:auto}.viewer.full .imgbox{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center}.viewer.full img{max-height:none;max-width:100%}
+.viewer iframe{width:100%;height:78vh;border:0;display:block;background:#525659}.viewer img{max-width:100%;max-height:78vh;cursor:zoom-in;display:block;margin:auto}.file.on{border-color:var(--orange);background:rgba(232,116,42,.08)}
 .log{font-size:12px;color:var(--muted);max-height:260px;overflow:auto;white-space:pre-wrap;background:rgba(255,255,255,.04);border-radius:8px;padding:10px;margin-top:12px}
 details summary{cursor:pointer;color:var(--muted)}
 /* login */
@@ -273,12 +274,15 @@ async function viewFile(path,nome){
  if(error){v.innerHTML=`<p class="badge red">Não foi possível abrir: ${esc(error.message)}</p>`;return}
  const u=data.signedUrl,ext=(nome.split(".").pop()||"").toLowerCase();
  let corpo;
- if(ext==="pdf")corpo=`<iframe src="${u}#view=FitH" title="${esc(nome)}"></iframe>`;
- else if(/^(jpe?g|png|gif|webp)$/.test(ext))corpo=`<img src="${u}" alt="${esc(nome)}">`;
+ if(ext==="pdf")corpo=`<iframe src="${u}#view=Fit&toolbar=1" title="${esc(nome)}"></iframe>`;
+ else if(/^(jpe?g|png|gif|webp)$/.test(ext))corpo=`<div class="imgbox"><img src="${u}" alt="${esc(nome)}" onclick="telaCheia()"></div>`;
  else corpo=`<div class="empty">Este tipo de arquivo (.${esc(ext)}) não abre dentro do site. Use o botão Baixar.</div>`;
- v.innerHTML=`<div class="viewer"><div class="vh"><span>📄 ${esc(nome)}</span><span class="toolbar"><a class="btn small" href="${u}&download=${encodeURIComponent(nome)}">⇩ Baixar</a><button class="btn small" onclick="openFile('${esc(path)}')">↗ Nova aba</button><button class="btn small" onclick="$('viewer').innerHTML='';document.querySelectorAll('.file').forEach(e=>e.classList.remove('on'))">✕ Fechar</button></span></div>${corpo}</div>`;
+ v.innerHTML=`<div class="viewer"><div class="vh"><span>📄 ${esc(nome)}</span><span class="toolbar"><button class="btn small primary" id="btnFull" onclick="telaCheia()">⛶ Tela cheia</button><a class="btn small" href="${u}&download=${encodeURIComponent(nome)}">⇩ Baixar</a><button class="btn small" onclick="openFile('${esc(path)}')">↗ Nova aba</button><button class="btn small" onclick="fecharViewer()">✕ Fechar</button></span></div>${corpo}</div>`;
  v.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+function telaCheia(force){const v=document.querySelector("#viewer .viewer");if(!v)return;const on=force===undefined?!v.classList.contains("full"):force;v.classList.toggle("full",on);const b=$("btnFull");if(b)b.textContent=on?"↙ Sair da tela cheia":"⛶ Tela cheia";document.body.style.overflow=on?"hidden":""}
+function fecharViewer(){const v=document.querySelector("#viewer .viewer");if(v&&v.classList.contains("full")){telaCheia(false);return}$("viewer").innerHTML="";document.body.style.overflow="";document.querySelectorAll(".file").forEach(e=>e.classList.remove("on"))}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".viewer.full"))telaCheia(false)});
 async function uploadFile(file,tipo,relName){
  const path=ROOT+"arquivos/"+tipo+"/"+safeName(relName||file.name);
  let {error}=await sb.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});
@@ -430,7 +434,7 @@ function renderLista(tipo){
 
 /* ---------- modal de item ---------- */
 function modal(html){$("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
-function closeModal(){$("modalRoot").innerHTML=""}
+function closeModal(){$("modalRoot").innerHTML="";document.body.style.overflow=""}
 function editItem(id,tipoNovo){
  const it=id?DB.itens.find(x=>x.id===id):{id:uid(tipoNovo),tipo:tipoNovo,codigo:"",descricao:"",categoria:"",fornecedor:"",contato:"",email:"",telefone:"",origem:"",especRevisada:false,desenhoLancado:false,obs:"",arquivos:[]};
  if(!it)return;const t=TIPOS[it.tipo],novo=!id,simples=SIMPLES.includes(it.tipo);
