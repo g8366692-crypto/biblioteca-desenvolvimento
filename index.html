@@ -74,6 +74,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,255,255,.04)}
 .code{font-weight:600;color:#fff;white-space:nowrap}.muted{color:var(--muted)}.small{font-size:12px}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;text-decoration:none}
 .badge.green{background:rgba(62,207,142,.14);color:#5fdca4}.badge.red{background:rgba(255,122,112,.14);color:#ff8d84}.badge.amber{background:rgba(245,184,12,.14);color:#f5c34a}.badge.gray{background:rgba(255,255,255,.08);color:#b5c1ce}.badge.blue{background:rgba(143,179,245,.14);color:#a9c6f7;cursor:pointer}
+th.sel,td.sel{width:44px;padding-right:0}.sel input{width:17px;height:17px;accent-color:var(--orange);cursor:pointer;vertical-align:middle}
+tr.on{background:rgba(232,116,42,.08)}tr.on:hover{background:rgba(232,116,42,.12)}
+.selbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(232,116,42,.12);border-bottom:1px solid rgba(232,116,42,.35);flex-wrap:wrap}.selbar b{color:#fff}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .modalback{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{background:#121820;border:1px solid rgba(255,255,255,.1);border-radius:14px;width:min(1100px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -329,7 +332,7 @@ function crumbs(){
  const g=PASTAS.find(p=>p.itens.includes(page));
  return`<a onclick="go('painel')">Início</a><span>›</span>${g?`${g.nome}<span>›</span>`:""}<span style="color:#dfe6ee;margin:0">${TIPOS[page]?TIPOS[page].nome:NOMES[page]}</span>`;
 }
-function go(p,f){page=p;if(f)filtros[p]={...(filtros[p]||{}),...f};$("userMenu")?.classList.add("hidden");$("gres")?.classList.add("hidden");render();window.scrollTo(0,0)}
+function go(p,f){if(p!==page)SEL.clear();page=p;if(f)filtros[p]={...(filtros[p]||{}),...f};$("userMenu")?.classList.add("hidden");$("gres")?.classList.add("hidden");render();window.scrollTo(0,0)}
 function render(){
  const t=TIPOS[page];document.title=(page==="painel"?"Biblioteca Técnica":(t?t.nome:NOMES[page])+" · Biblioteca Técnica")+" · HiTech";
  if(t)renderLista(page);else({painel:renderPainel,produtos:renderProdutos,fornecedores:renderFornecedores,importar:renderImportar,historico:renderHistorico})[page]();
@@ -373,6 +376,32 @@ function setupBusca(){
  $("userBtn").onclick=()=>$("userMenu").classList.toggle("hidden");
 }
 
+/* ---------- seleção para excluir vários ---------- */
+let SEL=new Set(),VIS=[],SELKIND="item";
+function selTh(){return`<th class="sel"><input type="checkbox" id="ckAll" title="Selecionar todos" aria-label="Selecionar todos"></th>`}
+function selTd(id){return`<td class="sel" onclick="event.stopPropagation();const c=this.querySelector('input');if(event.target!==c){c.checked=!c.checked}toggleSel('${id}',c.checked)"><input type="checkbox" aria-label="Selecionar" ${SEL.has(id)?"checked":""}></td>`}
+function selBar(){return`<div class="selbar hidden" id="selbar"><span><b id="selN">0</b> selecionado(s)</span><button class="link" style="color:#f0a35e" onclick="limparSel()">Limpar seleção</button><span style="flex:1"></span><button class="btn small danger" onclick="excluirSel()">🗑 Excluir selecionados</button></div>`}
+function toggleSel(id,on){on?SEL.add(id):SEL.delete(id);updSel()}
+function limparSel(){SEL.clear();document.querySelectorAll("#tbl td.sel input").forEach(c=>c.checked=false);updSel()}
+function updSel(){
+ document.querySelectorAll("#tbl tbody tr").forEach(tr=>{const c=tr.querySelector("td.sel input");if(c)tr.classList.toggle("on",c.checked)});
+ const a=$("ckAll"),vis=VIS.filter(id=>SEL.has(id)).length;
+ if(a){a.checked=VIS.length>0&&vis===VIS.length;a.indeterminate=vis>0&&vis<VIS.length;a.onchange=()=>{VIS.forEach(id=>a.checked?SEL.add(id):SEL.delete(id));document.querySelectorAll("#tbl td.sel input").forEach(c=>c.checked=a.checked);updSel()}}
+ const b=$("selbar");if(b){b.classList.toggle("hidden",!SEL.size);$("selN").textContent=SEL.size}
+}
+async function excluirSel(){
+ const ids=[...SEL];if(!ids.length)return;
+ if(SELKIND==="prod"){
+  if(!confirm(`Excluir ${ids.length} produto(s) selecionado(s)? Essa ação não pode ser desfeita.`))return;
+  try{await commit(ids.map(id=>({op:"delProd",id})),`Excluiu ${ids.length} produto(s)`);SEL.clear();render()}catch(e){alert("Erro: "+(e.message||e))}
+  return}
+ const its=DB.itens.filter(i=>SEL.has(i.id)),paths=its.flatMap(i=>(i.arquivos||[]).map(f=>f.path)),t=TIPOS[page];
+ if(!confirm(`Excluir ${its.length} cadastro(s) de ${t?t.nome.toLowerCase():"itens"}${paths.length?` e ${paths.length} arquivo(s) anexado(s)`:""}? Essa ação não pode ser desfeita.`))return;
+ try{await commit(its.map(i=>({op:"delItem",id:i.id})),`Excluiu ${its.length} ${t?t.nome.toLowerCase():"itens"}: ${its.slice(0,8).map(i=>i.codigo).join(", ")}${its.length>8?"…":""}`);
+  for(let k=0;k<paths.length;k+=100)await sb.storage.from(BUCKET).remove(paths.slice(k,k+100));
+  SEL.clear();render()}catch(e){alert("Erro: "+(e.message||e))}
+}
+
 /* ---------- lista por tipo ---------- */
 function renderLista(tipo){
  const t=TIPOS[tipo],f=filtros[tipo]||(filtros[tipo]={});
@@ -385,16 +414,17 @@ function renderLista(tipo){
   ${cats.length?`<select id="fc"><option value="">Todas as linhas</option>${cats.map(c=>`<option ${f.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
   ${forns.length?`<select id="ff"><option value="">Todos os fornecedores</option>${forns.map(c=>`<option ${f.f===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
   <select id="fs"><option value="">Todos</option><option value="sem" ${f.s==="sem"?"selected":""}>Sem arquivo</option><option value="com" ${f.s==="com"?"selected":""}>Com arquivo</option>${t.status?`<option value="pend" ${f.s==="pend"?"selected":""}>Especificação/desenho pendente</option>`:""}</select>
- </div></div><div class="tablewrap" id="tbl"></div></div>`;
+ </div></div>${selBar()}<div class="tablewrap" id="tbl"></div></div>`;
+ SELKIND="item";
  const draw=()=>{f.q=$("q").value;f.c=$("fc")?.value||"";f.f=$("ff")?.value||"";f.s=$("fs").value;const q=norm(f.q);
   const rows=all.filter(i=>(!q||norm(i.codigo+" "+i.descricao+" "+i.fornecedor+" "+i.obs).includes(q))&&(!f.c||i.categoria===f.c)&&(!f.f||i.fornecedor===f.f)
    &&(!f.s||(f.s==="sem"&&!(i.arquivos||[]).length)||(f.s==="com"&&(i.arquivos||[]).length)||(f.s==="pend"&&(!i.especRevisada||!i.desenhoLancado))))
    .sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
-  $("cnt").textContent=rows.length+" de "+all.length+" itens";
-  $("tbl").innerHTML=rows.length?`<table><thead><tr><th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
-  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')"><td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
+  $("cnt").textContent=rows.length+" de "+all.length+" itens";VIS=rows.map(i=>i.id);
+  $("tbl").innerHTML=rows.length?`<table><thead><tr>${selTh()}<th>Código</th>${SIMPLES.includes(tipo)?"":"<th>Descrição</th>"}${t.cat?"<th>Linha</th>":""}${SEM_FORN.includes(tipo)?"":"<th class='hide-m'>Fornecedor</th>"}${t.origem?"<th class='hide-m'>Hitech/Terceiro</th>":""}${t.status?"<th>Especificação</th><th>Desenho</th>":""}<th>Arquivos</th></tr></thead><tbody>
+  ${rows.map(i=>{const n=(i.arquivos||[]).length;return`<tr onclick="editItem('${i.id}')">${selTd(i.id)}<td class="code">${esc(i.codigo)}</td>${SIMPLES.includes(tipo)?"":`<td>${esc(i.descricao)}</td>`}${t.cat?`<td class="small">${esc(i.categoria)}</td>`:""}${SEM_FORN.includes(tipo)?"":`<td class="small hide-m">${esc(i.fornecedor)}</td>`}${t.origem?`<td class="hide-m">${esc(i.origem)}</td>`:""}
   ${t.status?`<td>${i.especRevisada?'<span class="badge green">Revisada</span>':'<span class="badge amber">Pendente</span>'}</td><td>${i.desenhoLancado?'<span class="badge green">Lançado</span>':'<span class="badge amber">Pendente</span>'}</td>`:""}
-  <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`};
+  <td>${n?`<a class="badge blue" title="Ver ${esc(i.arquivos[0].nome)}">📄 ${n>1?n+" arquivos":"Abrir"}</a>`:'<span class="badge gray">—</span>'}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Nenhum item encontrado.</div>`;updSel()};
  ["q","fc","ff","fs"].forEach(id=>{const e=$(id);if(e)e[id==="q"?"oninput":"onchange"]=draw});draw();
 }
 
@@ -457,12 +487,13 @@ function renderProdutos(){
  <div class="toolbar"><button class="btn" onclick="window.print()">⎙ Imprimir lista</button><button class="btn primary" onclick="editProd(null)">+ Novo produto</button></div></div>
  <div class="panel"><div class="panelhead"><div class="toolbar" style="flex:1"><input id="q" placeholder="Buscar código HT, descrição ou EAN..." value="${esc(f.q||"")}">
  <select id="fl"><option value="">Todas as linhas</option>${linhas.map(l=>`<option ${f.l===l?"selected":""}>${esc(l)}</option>`).join("")}</select>
- <select id="fs"><option value="">Todos</option><option value="semean" ${f.s==="semean"?"selected":""}>Sem código de barras</option><option value="semval" ${f.s==="semval"?"selected":""}>Sem validade</option></select></div></div><div class="tablewrap" id="tbl"></div></div>`;
+ <select id="fs"><option value="">Todos</option><option value="semean" ${f.s==="semean"?"selected":""}>Sem código de barras</option><option value="semval" ${f.s==="semval"?"selected":""}>Sem validade</option></select></div></div>${selBar()}<div class="tablewrap" id="tbl"></div></div>`;
+ SELKIND="prod";
  const draw=()=>{f.q=$("q").value;f.l=$("fl").value;f.s=$("fs").value;const q=norm(f.q);
   const rows=DB.produtos.filter(p=>(!q||norm(p.codigo+p.descricao+p.ean).includes(q))&&(!f.l||p.linha===f.l)&&(!f.s||(f.s==="semean"&&!p.ean)||(f.s==="semval"&&!p.validade))).sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
-  $("cnt").textContent=rows.length+" de "+DB.produtos.length+" produtos";
-  $("tbl").innerHTML=`<table><thead><tr><th>Código</th><th>Descrição</th><th>Código de barras (EAN-13)</th><th>Validade</th><th class="hide-m">Linha</th><th>FDS / ficha</th></tr></thead><tbody>${rows.map(p=>{const docs=docsDoProduto(p);return`<tr onclick="editProd('${p.id}')"><td class="code">${esc(p.codigo)}</td><td>${esc(p.descricao)}</td><td>${p.ean?`<span class="${eanOk(p.ean)?"":"badge red"}" title="${eanOk(p.ean)?"":"Dígito verificador não confere"}">${esc(p.ean)}</span>`:'<span class="badge gray">—</span>'}</td><td>${p.validade?esc(p.validade):'<span class="badge amber">Sem validade</span>'}</td><td class="small hide-m">${esc(p.linha)}</td>
-  <td>${docs.map(d=>`<a class="badge blue" onclick="event.stopPropagation();openFile('${esc(d.arquivos[0].path)}')">${d.tipo==="fds"?"FDS":"Ficha"}</a>`).join(" ")||'<span class="muted small">—</span>'}</td></tr>`}).join("")}</tbody></table>`};
+  $("cnt").textContent=rows.length+" de "+DB.produtos.length+" produtos";VIS=rows.map(p=>p.id);
+  $("tbl").innerHTML=`<table><thead><tr>${selTh()}<th>Código</th><th>Descrição</th><th>Código de barras (EAN-13)</th><th>Validade</th><th class="hide-m">Linha</th><th>FDS / ficha</th></tr></thead><tbody>${rows.map(p=>{const docs=docsDoProduto(p);return`<tr onclick="editProd('${p.id}')">${selTd(p.id)}<td class="code">${esc(p.codigo)}</td><td>${esc(p.descricao)}</td><td>${p.ean?`<span class="${eanOk(p.ean)?"":"badge red"}" title="${eanOk(p.ean)?"":"Dígito verificador não confere"}">${esc(p.ean)}</span>`:'<span class="badge gray">—</span>'}</td><td>${p.validade?esc(p.validade):'<span class="badge amber">Sem validade</span>'}</td><td class="small hide-m">${esc(p.linha)}</td>
+  <td>${docs.map(d=>`<a class="badge blue" onclick="event.stopPropagation();openFile('${esc(d.arquivos[0].path)}')">${d.tipo==="fds"?"FDS":"Ficha"}</a>`).join(" ")||'<span class="muted small">—</span>'}</td></tr>`}).join("")}</tbody></table>`;updSel()};
  $("q").oninput=draw;$("fl").onchange=draw;$("fs").onchange=draw;draw();
 }
 function eanOk(e){if(!/^\d{13}$/.test(e))return false;let s=0;for(let i=0;i<12;i++)s+=+e[i]*(i%2?3:1);return (10-s%10)%10===+e[12]}
