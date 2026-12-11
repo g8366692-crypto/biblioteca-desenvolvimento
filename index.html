@@ -14,6 +14,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 .navlabel{font-size:10px;color:#91a4b6;text-transform:uppercase;letter-spacing:1.2px;padding:0 12px;margin:6px 0 4px}
 .nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:#c8d3dd;text-align:left;margin:2px 0}
 .nav button.active,.nav button:hover{background:#24435e;color:#fff}.nav .ico{width:19px;text-align:center}.nav .cnt{margin-left:auto;font-size:11px;color:#8fa3b6}
+.nav .pasta{color:#e6edf3;font-weight:650;margin-top:4px}.nav .inicio{font-weight:700;color:#fff}.nav .sub{margin-left:14px;border-left:1px solid #29435b;padding-left:6px}.nav .sub button{padding:7px 10px;font-size:13.5px}.nav .pasta .ico,.nav .inicio .ico{width:12px;color:#8fa3b6;font-size:11px}
 .sidebar-foot{margin-top:auto;border-top:1px solid #29435b;padding:14px 8px 0;color:#9eb0c0;font-size:11px}
 .main{flex:1;min-width:0}
 .topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5;gap:12px}
@@ -253,15 +254,26 @@ async function uploadFile(file,tipo,relName){
 function tipoArquivo(n){const x=norm(n);if(x.includes("ESPECIFICA")||/(^|\/)RDA/i.test(n))return"Especificação";if(/\.(docx?|xlsx?)$/i.test(n))return"Documento";return"Desenho / arte"}
 
 /* ---------- navegação ---------- */
+let ABERTAS=null,INICIO_ABERTO=true;
+const PASTAS=[
+ {id:"emb",nome:"Embalagens",itens:["caixa","frasco","tampa"]},
+ {id:"rot",nome:"Rótulos",itens:["rotulo","etiqueta"]},
+ {id:"doc",nome:"Documentos",itens:["fds","ficha","laboratorio"]},
+ {id:"prod",nome:"Produtos",itens:["produtos","fornecedores"]},
+ {id:"adm",nome:"Administração",itens:["importar","historico"]}];
+const EXTRA={produtos:"Códigos e validade",fornecedores:"Fornecedores",importar:"Importar pasta",historico:"Histórico"};
+function salvarPastas(){try{localStorage.setItem("bib_pastas",JSON.stringify([...ABERTAS]))}catch(e){}}
 function nav(){
- const c=t=>DB.itens.filter(i=>i.tipo===t).length;
- let h=`<div class="navlabel">Início</div><button data-p="painel"><span class="ico">◧</span>Painel</button>`;let g="";
- for(const [k,t] of Object.entries(TIPOS)){if(t.grupo!==g){g=t.grupo;h+=`<div class="navlabel">${g}</div>`}h+=`<button data-p="${k}"><span class="ico">${t.ico}</span>${t.nome}<span class="cnt">${c(k)}</span></button>`}
- h+=`<div class="navlabel">Produtos</div><button data-p="produtos"><span class="ico">▥</span>Códigos e validade<span class="cnt">${DB.produtos.length}</span></button>
- <button data-p="fornecedores"><span class="ico">☏</span>Fornecedores</button>
- <div class="navlabel">Administração</div><button data-p="importar"><span class="ico">⇪</span>Importar pasta</button><button data-p="historico"><span class="ico">⟲</span>Histórico</button>`;
+ if(!ABERTAS){try{ABERTAS=new Set(JSON.parse(localStorage.getItem("bib_pastas")||"null")||["emb","rot","doc","prod"])}catch(e){ABERTAS=new Set(["emb","rot","doc","prod"])}}
+ const atual=PASTAS.find(p=>p.itens.includes(page));if(atual)ABERTAS.add(atual.id);
+ const cnt=k=>TIPOS[k]?DB.itens.filter(i=>i.tipo===k).length:k==="produtos"?DB.produtos.length:"";
+ let h=`<button data-p="painel" class="inicio"><span class="ico">${INICIO_ABERTO?"▾":"▸"}</span>🏠 Início</button>`;
+ if(INICIO_ABERTO)for(const p of PASTAS){const ab=ABERTAS.has(p.id);
+  h+=`<button class="pasta" data-pasta="${p.id}"><span class="ico">${ab?"▾":"▸"}</span>${ab?"📂":"📁"} ${p.nome}</button>`;
+  if(ab)h+=`<div class="sub">${p.itens.map(k=>`<button data-p="${k}"><span class="ico">📁</span>${TIPOS[k]?TIPOS[k].nome:EXTRA[k]}<span class="cnt">${cnt(k)}</span></button>`).join("")}</div>`}
  $("nav").innerHTML=h;
- $("nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.p===page);b.onclick=()=>go(b.dataset.p)});
+ $("nav").querySelectorAll("button[data-p]").forEach(b=>{b.classList.toggle("active",b.dataset.p===page);b.onclick=()=>{if(b.dataset.p==="painel"){INICIO_ABERTO=page!=="painel"||!INICIO_ABERTO}go(b.dataset.p)}});
+ $("nav").querySelectorAll("button[data-pasta]").forEach(b=>b.onclick=()=>{const id=b.dataset.pasta;ABERTAS.has(id)?ABERTAS.delete(id):ABERTAS.add(id);salvarPastas();nav()});
 }
 function go(p,f){page=p;if(f)filtros[p]={...(filtros[p]||{}),...f};$("sidebar").classList.remove("open");render();window.scrollTo(0,0)}
 function render(){
