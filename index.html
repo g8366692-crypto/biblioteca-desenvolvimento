@@ -207,9 +207,21 @@ async function init(){
 async function start(){$("authScreen").classList.remove("show");const nm=nomeDe(user.email);$("userName").textContent=nm;$("userEmail").textContent=user.email||"";$("avatar").textContent=nm.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();if(!start.ok){setupBusca();start.ok=1}await refresh();window.addEventListener("focus",()=>{if(!document.querySelector(".modalback"))refresh(true)})}
 
 /* ---------- dados (arquivo JSON no armazenamento do Supabase) ---------- */
-async function fetchData(){
+/* Lê sempre a versão mais nova, sem cache (link assinado novo a cada leitura + no-store) */
+async function lerServidor(){
+ const sg=await sb.storage.from(BUCKET).createSignedUrl(DATA_PATH,60);
+ if(!sg.error&&sg.data?.signedUrl){
+  try{const r=await fetch(sg.data.signedUrl+"&nocache="+Date.now()+Math.random(),{cache:"no-store"});if(r.ok)return{data:await r.text()};if(r.status!==400&&r.status!==404)return{error:new Error("HTTP "+r.status)}}catch(e){return{error:e}}
+ }
  const {data,error}=await sb.storage.from(BUCKET).download(DATA_PATH).catch(e=>({error:e}));
- if(!error&&data){const j=JSON.parse(await data.text());j.itens=j.itens||[];j.produtos=j.produtos||[];j.log=j.log||[];return j}
+ return error||!data?{error:error||new Error("sem dados")}:{data:await data.text()};
+}
+async function fetchData(){
+ let res=await lerServidor();
+ /* se veio uma versão mais velha do que a que já temos, tenta de novo (cache atrasado) */
+ for(let k=0;k<6&&!res.error&&DB.rev&&((JSON.parse(res.data).rev||0)<DB.rev);k++){await new Promise(r=>setTimeout(r,700));res=await lerServidor()}
+ const {data,error}=res;
+ if(!error&&data){const j=JSON.parse(data);j.itens=j.itens||[];j.produtos=j.produtos||[];j.log=j.log||[];j.rev=j.rev||0;return j}
  /* só cria a base inicial se tiver certeza de que o arquivo não existe (nunca por falha de conexão) */
  const ls=await sb.storage.from(BUCKET).list("biblioteca",{search:"dados.json"});
  if(ls.error)throw ls.error;
@@ -217,7 +229,7 @@ async function fetchData(){
  const seed=await (await fetch("seed.json?t="+Date.now())).json();seed.log=[];seed.__novo=true;return seed;
 }
 async function writeData(d){
- d.atualizado=new Date().toISOString();delete d.__novo;
+ d.atualizado=new Date().toISOString();delete d.__novo;d.rev=(d.rev||0)+1;
  const blob=new Blob([JSON.stringify(d)],{type:"application/json"});
  let {error}=await sb.storage.from(BUCKET).upload(DATA_PATH,blob,{upsert:true,contentType:"application/json",cacheControl:"0"});
  if(error){await sb.storage.from(BUCKET).remove([DATA_PATH]);({error}=await sb.storage.from(BUCKET).upload(DATA_PATH,blob,{contentType:"application/json",cacheControl:"0"}))}
@@ -226,7 +238,9 @@ async function writeData(d){
 }
 async function refresh(silent){
  if(!silent)setSync("Sincronizando...");
- try{const d=await fetchData();if(d.__novo){setSync("Criando a base inicial...");await writeData(d)}DB=d;await migrar();render();setSync("Sincronizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
+ try{const d=await fetchData();if(d.__novo){setSync("Criando a base inicial...");await writeData(d)}
+  if(DB.rev&&d.rev<DB.rev){setSync("Sincronizado (aguardando servidor)");return} /* nunca troca a tela por uma versão mais velha */
+  DB=d;await migrar();render();setSync("Sincronizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
  catch(e){console.error(e);setSync("Falha ao sincronizar",true);if(!silent)alert("Não foi possível carregar os dados: "+(e.message||e))}
 }
 /* ajustes únicos na base, feitos uma vez só */
@@ -256,7 +270,9 @@ function applyOps(d,ops){
 }
 async function commit(ops,acao){
  setSync("Salvando...");
- const d=await fetchData();applyOps(d,ops);
+ let d=await fetchData();
+ if(DB.rev&&d.rev<DB.rev)d=JSON.parse(JSON.stringify(DB));
+ applyOps(d,ops);
  d.log=[{quando:new Date().toISOString(),quem:user?.email||"",acao},...(d.log||[])].slice(0,200);
  await writeData(d);DB=d;setSync("Salvo "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
 }
